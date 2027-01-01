@@ -1,1729 +1,781 @@
 <!DOCTYPE html>
-<html lang="tr" class="dark">
+<html lang="tr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#f97316" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Yemek Rehberi" />
-  <title>Yemek Rehberi 🍽️</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              50: '#fffbeb',
-              100: '#fef3c7',
-              400: '#fbbf24',
-              500: '#f59e0b',
-              600: '#d97706',
-              700: '#b45309',
-            }
-          }
-        }
-      }
-    }
-  </script>
+  <link rel="manifest" href="./manifest.json" />
+  <title>🍽️ Yemek Rehberi</title>
   <style>
-    /* Özel kaydırma çubuğu gizleme (yatay filtre barları için) */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f97316;
+      --accent-hover: #ea580c;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --border: rgba(255,255,255,0.08);
     }
-    .no-scrollbar {
-      -ms-overflow-style: none;
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 90px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0; font-size: 1.2rem; display: flex; align-items: center; gap: 6px; }
+    .sync-badge {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+    }
+    .sync-badge.ok { color: var(--green); background: rgba(16,185,129,0.15); }
+    .sync-badge.saving { color: var(--amber); background: rgba(245,158,11,0.15); }
+    .sync-badge.err { color: var(--red); background: rgba(239,68,68,0.15); }
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .search-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    .pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
       scrollbar-width: none;
     }
-    body {
-      -webkit-tap-highlight-color: transparent;
-      overscroll-behavior-y: contain;
+    .pills::-webkit-scrollbar { display: none; }
+    .pill {
+      white-space: nowrap;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.8rem;
+      cursor: pointer;
     }
-    @keyframes popIn {
-      0% { transform: scale(0.92); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
+    .pill.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 600;
     }
-    .animate-pop {
-      animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    .sub-filters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
     }
+    .stats {
+      padding: 10px 16px 2px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+    .list { padding: 10px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .place-name { font-weight: 700; font-size: 1.02rem; }
+    .place-loc { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .badges { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .rating {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .status-btn {
+      border: none;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .st-GIDILDI { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+    .st-DENENECEK { background: rgba(249, 115, 22, 0.18); color: #fb923c; }
+    .st-UNKNOWN { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+    .note {
+      background: rgba(15, 23, 42, 0.55);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      border-left: 3px solid var(--accent);
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+    .btn-link {
+      text-decoration: none;
+      font-size: 0.8rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-edit {
+      margin-left: auto;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .fab {
+      position: fixed;
+      right: 18px;
+      bottom: 20px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 20px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(249, 115, 22, 0.4);
+      cursor: pointer;
+      z-index: 40;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      width: 100%;
+      max-width: 520px;
+      border-radius: 20px 20px 0 0;
+      padding: 20px;
+      max-height: 90vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal h2 { margin: 0 0 4px; font-size: 1.1rem; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { font-size: 0.78rem; color: var(--muted); display: block; margin-bottom: 4px; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 6px; }
+    .btn-primary {
+      flex: 1;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: none;
+      padding: 12px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .btn-danger {
+      background: rgba(239,68,68,0.18);
+      color: #fca5a5;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .help-text { font-size: 0.78rem; color: var(--muted); line-height: 1.4; }
   </style>
 </head>
-<body class="bg-stone-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans min-h-screen pb-28 transition-colors duration-200 selection:bg-amber-500 selection:text-white">
+<body>
 
-  <!-- ÜST BAŞLIK & ARAÇ ÇUBUĞU -->
-  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-stone-200 dark:border-slate-800 shadow-sm">
-    <div class="max-w-3xl mx-auto px-4 pt-3 pb-2.5">
-      <!-- Satır 1: Logo, İstatistik ve Aksiyon Butonları -->
-      <div class="flex items-center justify-between gap-2 mb-3">
-        <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-white text-xl shadow-md shadow-amber-500/20">
-            🍽️
-          </div>
-          <div>
-            <h1 class="text-lg font-extrabold tracking-tight leading-none flex items-center gap-1.5">
-              Yemek Rehberi
-              <span id="totalBadge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">0</span>
-            </h1>
-            <p id="statsSubtext" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 font-medium">Yükleniyor...</p>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-1.5">
-          <!-- Rastgele Seç ("Bugün Ne Yesem?") -->
-          <button onclick="openRandomPicker()" title="Bugün Ne Yesem?" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 active:scale-95 text-white text-xs font-bold shadow-sm transition">
-            <span>🎲</span>
-            <span class="hidden sm:inline">Ne Yesem?</span>
-          </button>
-
-          <!-- Tema Değiştir -->
-          <button onclick="toggleTheme()" aria-label="Tema Değiştir" class="p-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 active:scale-95 transition">
-            <span id="themeIcon">☀️</span>
-          </button>
-
-          <!-- Yedekle / Ayarlar -->
-          <button onclick="openBackupModal()" aria-label="Yedekle ve Veri Yönetimi" class="p-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 active:scale-95 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <!-- Satır 2: Arama Çubuğu -->
-      <div class="relative mb-2.5">
-        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
-          </svg>
-        </div>
-        <input
-          id="searchInput"
-          type="text"
-          placeholder="Mekan, semt, şehir veya yemek ara (örn: burger, lahmacun)..."
-          class="w-full pl-10 pr-9 py-2.5 text-sm rounded-2xl bg-stone-100 dark:bg-slate-800/90 border border-transparent focus:border-amber-500 focus:bg-white dark:focus:bg-slate-800 focus:outline-none transition placeholder:text-slate-400 dark:placeholder:text-slate-500"
-        />
-        <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
-          ✕
-        </button>
-      </div>
-
-      <!-- Satır 3: Şehir Filtresi (Yatay Kaydırılabilir Haplar) -->
-      <div id="cityPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1.5">
-        <!-- JS ile doldurulacak -->
-      </div>
-
-      <!-- Satır 4: İlçe Seçici & Durum Filtreleri -->
-      <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-stone-100 dark:border-slate-800/80">
-        <!-- Dinamik İlçe Dropdown -->
-        <div class="relative flex-1 max-w-[52%]">
-          <select id="districtSelect" class="w-full appearance-none text-xs font-semibold pl-3 pr-7 py-2 rounded-xl bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-stone-200/70 dark:border-slate-700 focus:outline-none focus:border-amber-500 truncate">
-            <option value="ALL">📍 Tüm Semtler / İlçeler</option>
-          </select>
-          <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-400 text-xs">
-            ▼
-          </div>
-        </div>
-
-        <!-- Durum Filtre Hapları -->
-        <div class="flex items-center bg-stone-100 dark:bg-slate-800 p-1 rounded-xl text-[11px] font-semibold">
-          <button onclick="setStatusFilter('ALL')" data-status="ALL" class="status-tab px-2.5 py-1 rounded-lg transition bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs">
-            Tümü
-          </button>
-          <button onclick="setStatusFilter('DENENECEK')" data-status="DENENECEK" class="status-tab px-2.5 py-1 rounded-lg transition text-slate-500 dark:text-slate-400">
-            Denenecek
-          </button>
-          <button onclick="setStatusFilter('GIDILDI')" data-status="GIDILDI" class="status-tab px-2.5 py-1 rounded-lg transition text-slate-500 dark:text-slate-400">
-            Gidildi
-          </button>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- ANA LİSTE ALANI -->
-  <main class="max-w-3xl mx-auto px-4 pt-4">
-    <!-- Aktif Filtre Bilgisi & Sıralama -->
-    <div class="flex items-center justify-between mb-3 px-0.5">
-      <p id="resultSummary" class="text-xs font-medium text-slate-500 dark:text-slate-400">
-        Tüm mekanlar gösteriliyor
-      </p>
-      <select id="sortSelect" onchange="renderRestaurants()" class="text-xs font-medium bg-transparent text-slate-600 dark:text-slate-300 focus:outline-none cursor-pointer">
-        <option value="DEFAULT" class="dark:bg-slate-900">Sıralama: Liste Sırası</option>
-        <option value="RATING_DESC" class="dark:bg-slate-900">Puana Göre (Yüksek → Düşük)</option>
-        <option value="NAME_ASC" class="dark:bg-slate-900">İsme Göre (A → Z)</option>
-      </select>
-    </div>
-
-    <!-- Mekan Kartları Grid -->
-    <div id="restaurantList" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-      <!-- Kartlar JS ile basılacak -->
-    </div>
-
-    <!-- Boş Sonuç Durumu -->
-    <div id="emptyState" class="hidden text-center py-16 px-4">
-      <div class="text-5xl mb-3">🍽️</div>
-      <h3 class="text-base font-bold text-slate-800 dark:text-slate-200">Eşleşen mekan bulunamadı</h3>
-      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xs mx-auto">
-        Arama kelimesini değiştirebilir veya filtreleri sıfırlayarak tüm lezzet duraklarını görebilirsin.
-      </p>
-      <button onclick="resetAllFilters()" class="mt-4 px-4 py-2 rounded-xl bg-amber-500 text-white text-xs font-bold shadow-sm hover:bg-amber-600 active:scale-95 transition">
-        Filtreleri Sıfırla
-      </button>
-    </div>
-  </main>
-
-  <!-- SAĞ ALT YENİ MEKAN EKLE BUTONU (FAB) -->
-  <button
-    onclick="openAddModal()"
-    aria-label="Yeni Mekan Ekle"
-    class="fixed bottom-6 right-5 z-30 flex items-center gap-2 px-4 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-bold text-sm shadow-lg shadow-orange-600/30 active:scale-95 transition"
-  >
-    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-    </svg>
-    <span>Mekan Ekle</span>
-  </button>
-
-  <!-- BİLDİRİM TOAST MESAJI -->
-  <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
-    <div id="toastText" class="px-4 py-2.5 rounded-2xl bg-slate-900/95 dark:bg-white/95 text-white dark:text-slate-900 text-xs font-semibold shadow-xl backdrop-blur-md">
-      Kaydedildi
+<header>
+  <div class="top-row">
+    <h1>🍽️ Yemek Rehberi</h1>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <span id="syncStatus" class="sync-badge">Yerel</span>
+      <button class="icon-btn" onclick="pickRandom()" title="Rastgele Öner">🎲</button>
+      <button class="icon-btn" onclick="openSettings()" title="GitHub Sync & Yedek">⚙️</button>
     </div>
   </div>
+  <div class="search-row">
+    <input type="search" id="searchInput" placeholder="Mekan, yemek, not ara (örn: burger, lahmacun)..." oninput="render()" />
+  </div>
+  <div class="pills" id="cityPills"></div>
+  <div class="sub-filters">
+    <select id="districtFilter" onchange="render()">
+      <option value="ALL">Tüm Semtler / İlçeler</option>
+    </select>
+    <select id="statusFilter" onchange="render()">
+      <option value="ALL">Tüm Durumlar</option>
+      <option value="DENENECEK">🟠 Denenecek</option>
+      <option value="GIDILDI">🟢 Gidildi</option>
+      <option value="?">⚪ Belirsiz (?)</option>
+    </select>
+  </div>
+</header>
 
-  <!-- MODAL 1: RASTGELE MEKAN SEÇİCİ ("BUGÜN NE YESEM?") -->
-  <div id="randomModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 w-full max-w-md rounded-3xl p-5 shadow-2xl animate-pop">
-      <div class="flex items-center justify-between mb-3">
-        <div class="flex items-center gap-2">
-          <span class="text-2xl">🎲</span>
-          <div>
-            <h2 class="text-base font-extrabold">Bugün Ne Yesem?</h2>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">Aktif filtrelere göre senin için seçtim</p>
-          </div>
-        </div>
-        <button onclick="closeModal('randomModal')" class="w-8 h-8 rounded-full bg-stone-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-800 dark:hover:text-white">
-          ✕
-        </button>
+<div class="stats">
+  <span id="countLabel">Yükleniyor...</span>
+  <span id="repoLabel"></span>
+</div>
+
+<div class="list" id="placeList"></div>
+
+<button class="fab" onclick="openPlaceModal()">+ Mekan Ekle</button>
+
+<!-- Mekan Ekle / Düzenle Modal -->
+<div class="modal-backdrop" id="placeModal">
+  <div class="modal">
+    <h2 id="modalTitle">Yeni Mekan Ekle</h2>
+    <input type="hidden" id="editId" />
+    <div>
+      <label>Mekan Adı *</label>
+      <input type="text" id="fName" placeholder="Örn: Basta Street Food" />
+    </div>
+    <div class="form-grid">
+      <div>
+        <label>Şehir *</label>
+        <input type="text" id="fCity" placeholder="İSTANBUL" />
       </div>
-
-      <div id="randomResultCard" class="my-3">
-        <!-- Rastgele seçilen mekan kartı buraya gelecek -->
-      </div>
-
-      <div class="flex items-center gap-2 mt-4">
-        <button onclick="pickRandomPlace()" class="flex-1 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5">
-          <span>🔄</span> Başka Bir Yer Seç
-        </button>
-        <button onclick="closeModal('randomModal')" class="px-4 py-3 rounded-2xl bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs">
-          Kapat
-        </button>
+      <div>
+        <label>Semt / İlçe</label>
+        <input type="text" id="fDistrict" placeholder="Kadıköy" />
       </div>
     </div>
-  </div>
-
-  <!-- MODAL 2: YENİ MEKAN EKLE / DÜZENLE -->
-  <div id="addModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 w-full max-w-md rounded-3xl p-5 shadow-2xl animate-pop my-auto">
-      <div class="flex items-center justify-between mb-4">
-        <h2 id="addModalTitle" class="text-base font-extrabold flex items-center gap-2">
-          <span>✨</span> Yeni Mekan Ekle
-        </h2>
-        <button onclick="closeModal('addModal')" class="w-8 h-8 rounded-full bg-stone-100 dark:bg-slate-800 flex items-center justify-center text-slate-500">
-          ✕
-        </button>
+    <div class="form-grid">
+      <div>
+        <label>Puan</label>
+        <input type="text" id="fRating" placeholder="4.7" />
       </div>
-
-      <form id="placeForm" onsubmit="savePlaceForm(event)" class="space-y-3 text-xs">
-        <input type="hidden" id="editPlaceId" value="" />
-
-        <div>
-          <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Mekan Adı *</label>
-          <input id="fName" type="text" required placeholder="Örn: Tarihi Moda Köftecisi" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 focus:border-amber-500 focus:outline-none text-sm" />
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Şehir *</label>
-            <input id="fCity" type="text" list="citySuggestions" required placeholder="Örn: İSTANBUL" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 focus:border-amber-500 focus:outline-none text-sm uppercase" />
-            <datalist id="citySuggestions"></datalist>
-          </div>
-          <div>
-            <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Semt / İlçe</label>
-            <input id="fDistrict" type="text" placeholder="Örn: Kadıköy" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 focus:border-amber-500 focus:outline-none text-sm" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Puan (Opsiyonel)</label>
-            <input id="fRating" type="text" placeholder="Örn: 4.8 veya 10/10" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 focus:border-amber-500 focus:outline-none text-sm" />
-          </div>
-          <div>
-            <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Durum</label>
-            <select id="fStatus" class="w-full px-3 py-2.5 rounded-xl bg-stone-100 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 focus:border-amber-500 focus:outline-none text-sm">
-              <option value="DENENECEK">⏳ Denenecek</option>
-              <option value="GIDILDI">✅ Gidildi / Onaylı</option>
-              <option value="?">❓ Belirsiz [?]</option>
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Ne Yenir? / Notlar</label>
-          <textarea id="fNote" rows="2" placeholder="Örn: Fıstıklı katmer ve sade dondurma mutlaka denenmeli" class="w-full px-3.5 py-2 rounded-xl bg-stone-100 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 focus:border-amber-500 focus:outline-none text-sm"></textarea>
-        </div>
-
-        <div>
-          <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Google Haritalar Linki</label>
-          <input id="fMap" type="url" placeholder="https://maps.app.goo.gl/..." class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 focus:border-amber-500 focus:outline-none text-sm" />
-        </div>
-
-        <div>
-          <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Video Linki (YouTube / Instagram)</label>
-          <input id="fVideo" type="url" placeholder="https://youtube.com/shorts/... veya instagram.com/reel/..." class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 focus:border-amber-500 focus:outline-none text-sm" />
-        </div>
-
-        <div class="flex items-center gap-2 pt-2">
-          <button type="submit" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 text-white font-bold text-sm shadow-md active:scale-95 transition">
-            Kaydet
-          </button>
-          <button type="button" onclick="closeModal('addModal')" class="px-4 py-3 rounded-2xl bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold text-sm">
-            İptal
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL 3: YEDEKLEME & ANA EKRANA EKLEME REHBERİ -->
-  <div id="backupModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 w-full max-w-md rounded-3xl p-5 shadow-2xl animate-pop my-auto">
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="text-base font-extrabold flex items-center gap-2">
-          <span>📱</span> Uygulama & Yedekleme
-        </h2>
-        <button onclick="closeModal('backupModal')" class="w-8 h-8 rounded-full bg-stone-100 dark:bg-slate-800 flex items-center justify-center text-slate-500">
-          ✕
-        </button>
-      </div>
-
-      <!-- Telefona Uygulama Gibi Ekleme İpucu -->
-      <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70 dark:border-amber-500/20 mb-4 text-xs space-y-1.5">
-        <p class="font-bold text-amber-900 dark:text-amber-300">📲 Telefon Ana Ekranına Nasıl Eklenir?</p>
-        <p class="text-amber-800/90 dark:text-amber-200/80 leading-relaxed">
-          • <strong>iPhone (Safari):</strong> Alt menüdeki <em>Paylaş</em> simgesine dokun → <strong>"Ana Ekrana Ekle"</strong> seç.<br>
-          • <strong>Android (Chrome):</strong> Sağ üstteki <em>Üç Nokta (⋮)</em> menüsüne dokun → <strong>"Ana ekrana ekle"</strong> seç.
-        </p>
-      </div>
-
-      <!-- Yedekleme Butonları -->
-      <div class="space-y-2.5 text-xs">
-        <button onclick="copyJsonBackup()" class="w-full py-3 px-4 rounded-2xl bg-stone-100 hover:bg-stone-200 dark:bg-slate-800 dark:hover:bg-slate-700 font-bold flex items-center justify-between transition">
-          <span>📋 Tüm Listeyi Panoya Kopyala (JSON)</span>
-          <span>→</span>
-        </button>
-
-        <button onclick="downloadJsonBackup()" class="w-full py-3 px-4 rounded-2xl bg-stone-100 hover:bg-stone-200 dark:bg-slate-800 dark:hover:bg-slate-700 font-bold flex items-center justify-between transition">
-          <span>💾 Yedek Dosyası İndir (.json)</span>
-          <span>↓</span>
-        </button>
-
-        <div class="pt-2 border-t border-stone-200 dark:border-slate-800">
-          <label class="block font-semibold text-slate-600 dark:text-slate-400 mb-1.5">JSON Yedeğinden Geri Yükle:</label>
-          <textarea id="importJsonArea" rows="3" placeholder="Daha önce kopyaladığınız JSON verisini buraya yapıştırın..." class="w-full p-2.5 rounded-xl bg-stone-100 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 text-[11px] font-mono focus:outline-none focus:border-amber-500"></textarea>
-          <div class="flex gap-2 mt-2">
-            <button onclick="importJsonBackup()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition">
-              Veriyi Yükle
-            </button>
-            <button onclick="resetToOriginalList()" class="px-3 py-2.5 rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 font-semibold hover:bg-rose-200 transition">
-              İlk Listeye Dön
-            </button>
-          </div>
-        </div>
+      <div>
+        <label>Durum</label>
+        <select id="fStatus">
+          <option value="DENENECEK">Denenecek</option>
+          <option value="GIDILDI">Gidildi</option>
+          <option value="?">Belirsiz (?)</option>
+        </select>
       </div>
     </div>
+    <div>
+      <label>Ne Yenir / Not</label>
+      <textarea id="fNote" rows="2" placeholder="Kuzu burger, rezervasyon gerekli..."></textarea>
+    </div>
+    <div>
+      <label>Google Haritalar Linki</label>
+      <input type="url" id="fMapUrl" placeholder="https://maps.app.goo.gl/..." />
+    </div>
+    <div>
+      <label>Video Linkleri (Her satıra bir link)</label>
+      <textarea id="fVideos" rows="2" placeholder="https://youtube.com/shorts/..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-danger" id="deleteBtn" style="display:none;" onclick="deletePlace()">Sil</button>
+      <button class="btn-secondary" onclick="closeModals()">İptal</button>
+      <button class="btn-primary" onclick="savePlace()">Kaydet</button>
+    </div>
   </div>
+</div>
 
-  <script>
-    // =========================================================================
-    // 1. GOOGLE KEEP LİSTESİNDEKİ TÜM MEKANLARIN EKSİKSİZ VERİ SETİ
-    // =========================================================================
-    const INITIAL_PLACES = [
-      // İSTANBUL - BOSTANCI
-      {
-        id: "ist-1",
-        city: "İSTANBUL",
-        district: "Bostancı",
-        name: "Yalı Kavurmacısı",
-        rating: "4.9",
-        status: "GIDILDI",
-        note: "",
-        mapUrl: "https://maps.app.goo.gl/J4cp8EvJg3tTjw56A",
-        videos: []
-      },
-      // İSTANBUL - GÖZTEPE
-      {
-        id: "ist-2",
-        city: "İSTANBUL",
-        district: "Göztepe",
-        name: "Pov Burger",
-        rating: "4.6",
-        status: "GIDILDI",
-        note: "",
-        mapUrl: "https://maps.app.goo.gl/XXDVpBo6h7tjDbty8",
-        videos: []
-      },
-      // İSTANBUL - ATAŞEHİR
-      {
-        id: "ist-3",
-        city: "İSTANBUL",
-        district: "Ataşehir",
-        name: "Antephan",
-        rating: "4.8",
-        status: "GIDILDI",
-        note: "fıstıkzade, çikolatalı muska",
-        mapUrl: "https://maps.app.goo.gl/6pNWPVSccmsemCxv6",
-        videos: ["https://youtube.com/shorts/HzCPqyTxbEE?is=92Ad_AT8nuoDJttW"]
-      },
-      // İSTANBUL - ERENKÖY & SUADİYE
-      {
-        id: "ist-4",
-        city: "İSTANBUL",
-        district: "Erenköy & Suadiye",
-        name: "Smahies",
-        rating: "4.7",
-        status: "GIDILDI",
-        note: "Onion Kiss burger çok iyi",
-        mapUrl: "https://maps.app.goo.gl/4ojjdQSa4QHm8Tvq8",
-        videos: []
-      },
-      {
-        id: "ist-5",
-        city: "İSTANBUL",
-        district: "Erenköy & Suadiye",
-        name: "Enva-i Sokak Lezzetleri",
-        rating: "4.4",
-        status: "GIDILDI",
-        note: "",
-        mapUrl: "https://maps.app.goo.gl/qGevLWnyBmeo9CAg7",
-        videos: []
-      },
-      {
-        id: "ist-6",
-        city: "İSTANBUL",
-        district: "Erenköy & Suadiye",
-        name: "Loupiz",
-        rating: "4.4",
-        status: "DENENECEK",
-        note: "",
-        mapUrl: "https://maps.app.goo.gl/fbaQA3b8nEY7oXze7",
-        videos: ["https://youtube.com/shorts/t8d4pt0Uia4?si=xGe57EQTJJyXYrQ8"]
-      },
-      {
-        id: "ist-7",
-        city: "İSTANBUL",
-        district: "Erenköy & Suadiye",
-        name: "Konyalılar Etli Ekmek",
-        rating: "4.2",
-        status: "GIDILDI",
-        note: "",
-        mapUrl: "https://maps.app.goo.gl/a219y9JvcfmeNLwt5?g_st=aw",
-        videos: []
-      },
-      // İSTANBUL - KADIKÖY
-      {
-        id: "ist-8",
-        city: "İSTANBUL",
-        district: "Kadıköy",
-        name: "Nohut Falafel & Humus",
-        rating: "4.6",
-        status: "DENENECEK",
-        note: "",
-        mapUrl: "https://maps.app.goo.gl/efYNe5n2QdV7wmaE6",
-        videos: []
-      },
-      {
-        id: "ist-9",
-        city: "İSTANBUL",
-        district: "Kadıköy",
-        name: "Muotto Street Food",
-        rating: "4.7",
-        status: "DENENECEK",
-        note: "",
-        mapUrl: "https://maps.app.goo.gl/uaGrcEcCt42Uht5y6",
-        videos: []
-      },
-      {
-        id: "ist-10",
-        city: "İSTANBUL",
-        district: "Kadıköy",
-        name: "Çinili Taş Fırın",
-        rating: "4.4",
-        status: "DENENECEK",
-        note: "Lahmacun",
-        mapUrl: "https://maps.app.goo.gl/dPUwRhgo3YrQs1E96",
-        videos: []
-      },
-      {
-        id: "ist-11",
-        city: "İSTANBUL",
-        district: "Kadıköy",
-        name: "Basta Street Food",
-        rating: "4.2",
-        status: "DENENECEK",
-        note: "kuzu burger (patlican mayonezli)",
-        mapUrl: "https://maps.google.com/?cid=11747268704461574623&entry=gps",
-        videos: ["https://youtube.com/shorts/JYno-SuVY88?is=0Vy-XV4HXDWaLm9y"]
-      },
-      {
-        id: "ist-12",
-        city: "İSTANBUL",
-        district: "Kadıköy",
-        name: "Pizza Krema",
-        rating: "4.8",
-        status: "GIDILDI",
-        note: "",
-        mapUrl: "https://maps.app.goo.gl/QHuJr1a5ZeUVSFVA6",
-        videos: []
-      },
-      {
-        id: "ist-13",
-        city: "İSTANBUL",
-        district: "Kadıköy",
-        name: "Deli Napolitan Pizza",
-        rating: "4.5",
-        status: "DENENECEK",
-        note: "",
-        mapUrl: "https://maps.app.goo.gl/88sKngXvGG3Jpvzf7",
-        videos: ["https://youtube.com/shorts/M0tInLq8cBo?is=Uo9uO7TwlKWBBNEF"]
-      },
-      {
-        id: "ist-14",
-        city: "İSTANBUL",
-        district: "Kadıköy",
-        name: "Eywa Sebastian",
-        rating: "4.7",
-        status: "DENENECEK",
-        note: "",
-        mapUrl: "https://maps.app.goo.gl/1tz7MvByGmovyhgj7",
-        videos: []
-      },
-      {
-        id: "ist-15",
-        city: "İSTANBUL",
-        district: "Kadıköy",
-        name: "Happy Croissants",
-        rating: "4.4",
-        status: "DENENECEK",
-        note: "porsiyon büyük, tatlı da tuzluda var. Marshmallowu sıcak çikolata Deniz sever. Bol Çikolatalı pankek",
-        mapUrl: "https://maps.app.goo.gl/JRa1dGZDTa77sAPU8",
-        videos: ["https://youtube.com/shorts/kv4FUeMp1sQ?is=aJlA82ghdpJmWgU-"]
-      },
-      // İSTANBUL - MODA
-      {
-        id: "ist-16",
-        city: "İSTANBUL",
-        district: "Moda",
-        name: "GG Pizza",
-        rating: "4.9",
-        status: "DENENECEK",
-        note: "",
-        mapUrl: "https://maps.app.goo.gl/b1aaFHvoJWGeLDs67",
-        videos: []
-      },
-      {
-        id: "ist-17",
-        city: "İSTANBUL",
-        district: "Moda",
-        name: "Bubada Sandviç",
-        rating: "4.6",
-        status: "DENENECEK",
-        note: "",
-        mapUrl: "https://maps.app.goo.gl/ccr6aR9GviswCWqv5",
-        videos: ["https://youtube.com/shorts/DVkpU8Qxozs?is=F_3OVMvJ0D4w8fX9"]
-      },
-      {
-        id: "ist-18",
-        city: "İSTANBUL",
-        district: "Moda",
-        name: "Asuman Çikolata",
-        rating: "4.1",
-        status: "GIDILDI",
-        note: "",
-        mapUrl: "https://maps.app.goo.gl/boyqPJXqhvqqJksKA",
-        videos: []
-      },
-      {
-        id: "ist-19",
-        city: "İSTANBUL",
-        district: "Moda",
-        name: "Sur La Route",
-        rating: "4.8",
-        status: "GIDILDI",
-        note: "Çok küçük bir yer",
-        mapUrl: "https://maps.app.goo.gl/7sVFWxXNnQ2txqoGA",
-        videos: [
-          "https://www.instagram.com/reel/DfH5_ppN3d5/?cplk=bGluYWo4bmF5Z2xj",
-          "https://youtube.com/shorts/zA4FNMJQbEw?is=a33qqdo6JgG03UX-"
-        ]
-      },
-      {
-        id: "ist-20",
-        city: "İSTANBUL",
-        district: "Moda",
-        name: "Tarantella Pizza",
-        rating: "4.7",
-        status: "DENENECEK",
-        note: "",
-        mapUrl: "https://maps.app.goo.gl/F4aRpUjgpQ2s2HGz8",
-        videos: ["https://www.instagram.com/reel/DZnfx8BIrll/?igsh=MWhwcHp5bHNuM3E5cA=="]
-      },
-      {
-        id: "ist-21",
-        city: "İSTANBUL",
-        district: "Moda",
-        name: "Feline Magnolia",
-        rating: "4.5",
-        status: "DENENECEK",
-        note: "Ufak bir yer sandalye sayısı az.",
-        mapUrl: "https://maps.app.goo.gl/T7U4UQJf2N44Mug96",
-        videos: []
-      },
-      // İSTANBUL - YELDEĞİRMENİ - AYRILIKÇEŞMESİ
-      {
-        id: "ist-22",
-        city: "İSTANBUL",
-        district: "Yeldeğirmeni - Ayrılıkçeşmesi",
-        name: "GG PİZZA",
-        rating: "4.9",
-        status: "DENENECEK",
-        note: "",
-        mapUrl: "https://maps.app.goo.gl/AJKGhR2A1q1vFdYU8",
-        videos: []
-      },
-      {
-        id: "ist-23",
-        city: "İSTANBUL",
-        district: "Yeldeğirmeni - Ayrılıkçeşmesi",
-        name: "Niller patisserie",
-        rating: "",
-        status: "DENENECEK",
-        note: "yeni yer denenebilir",
-        mapUrl: "https://maps.app.goo.gl/omu6i7tmzbu3L27AA",
-        videos: []
-      },
-      // İSTANBUL - ÜSKÜDAR
-      {
-        id: "ist-24",
-        city: "İSTANBUL",
-        district: "Üsküdar",
-        name: "Bigola Pizza",
-        rating: "4.7",
-        status: "DENENECEK",
-        note: "",
-        mapUrl: "https://maps.app.goo.gl/3rcoo2DL9vWqXaR37",
-        videos: ["https://youtube.com/shorts/Uayd6uQckZs?is=mCOfsBmE9LDzrqEz"]
-      },
-      // İSTANBUL - BEŞİKTAŞ
-      {
-        id: "ist-25",
-        city: "İSTANBUL",
-        district: "Beşiktaş",
-        name: "Fre's Burger",
-        rating: "4.8",
-        status: "DENENECEK",
-        note: "yaban Mersin soslu burger",
-        mapUrl: "https://maps.app.goo.gl/Q66bvZHtpX2SYRvM7",
-        videos: ["https://youtube.com/shorts/jchq1y-IekA?is=5_iXDN1BIvdM3xkN"]
-      },
-      {
-        id: "ist-26",
-        city: "İSTANBUL",
-        district: "Beşiktaş",
-        name: "Beyefendi Burger",
-        rating: "4.8",
-        status: "DENENECEK",
-        note: "",
-        mapUrl: "https://maps.app.goo.gl/ATsX8rwCJ1EDTKNs7",
-        videos: ["https://youtube.com/shorts/y9MJO4HJKFI?is=rsdb9RFIShlS6o06"]
-      },
-      {
-        id: "ist-27",
-        city: "İSTANBUL",
-        district: "Beşiktaş",
-        name: "Kaizen Ramen",
-        rating: "4.7",
-        status: "GIDILDI",
-        note: "",
-        mapUrl: "https://maps.app.goo.gl/mNRmV9Jmo3yM7tLx8",
-        videos: []
-      },
-      {
-        id: "ist-28",
-        city: "İSTANBUL",
-        district: "Beşiktaş",
-        name: "Pizza Krema (Beşiktaş)",
-        rating: "4.6",
-        status: "GIDILDI",
-        note: "",
-        mapUrl: "https://maps.app.goo.gl/fvJ2u4RFdNVsvPXs5",
-        videos: ["https://www.instagram.com/reel/C2AXjyMiiFc/?igsh=MWNzdHBqN3RhOWZlMw=="]
-      },
-      {
-        id: "ist-29",
-        city: "İSTANBUL",
-        district: "Beşiktaş",
-        name: "Arca Burger",
-        rating: "4.4",
-        status: "DENENECEK",
-        note: "",
-        mapUrl: "https://maps.app.goo.gl/2ibYagwSiT8qqsMr5",
-        videos: ["https://youtube.com/shorts/mf-zzsAvR8c?si=q1eKvemdmLnszyJQ"]
-      },
-      {
-        id: "ist-30",
-        city: "İSTANBUL",
-        district: "Beşiktaş",
-        name: "Really Fried Chicken",
-        rating: "4.4",
-        status: "?",
-        note: "",
-        mapUrl: "https://maps.app.goo.gl/nuzQArqDqYeCneoz9",
-        videos: []
-      },
-      // İSTANBUL - BEYOĞLU
-      {
-        id: "ist-31",
-        city: "İSTANBUL",
-        district: "Beyoğlu (Karaköy / Asmalımescit / Taksim)",
-        name: "PIM Bakery — Karaköy",
-        rating: "4.2",
-        status: "GIDILDI",
-        note: "",
-        mapUrl: "https://maps.app.goo.gl/unKPLM4ZtftvjWRb6",
-        videos: ["https://www.instagram.com/reel/C6a81TGrLTp/?igsh=ZGZlbjlsbHljdHA0"]
-      },
-      {
-        id: "ist-32",
-        city: "İSTANBUL",
-        district: "Beyoğlu (Karaköy / Asmalımescit / Taksim)",
-        name: "Taproom — Bira, Asmalımescit",
-        rating: "4.6",
-        status: "GIDILDI",
-        note: "Bira",
-        mapUrl: "https://maps.app.goo.gl/aixG2kt3uCu6bojTA",
-        videos: []
-      },
-      {
-        id: "ist-33",
-        city: "İSTANBUL",
-        district: "Beyoğlu (Karaköy / Asmalımescit / Taksim)",
-        name: "Bordel — Sosisli, Asmalımescit",
-        rating: "4.3",
-        status: "GIDILDI",
-        note: "Sosisli",
-        mapUrl: "https://maps.app.goo.gl/59Chd7PhKVjAQU6o8",
-        videos: ["https://youtube.com/shorts/sBRrTWZbiDQ?si=PERZu7tXBsCFkeUY"]
-      },
-      {
-        id: "ist-34",
-        city: "İSTANBUL",
-        district: "Beyoğlu (Karaköy / Asmalımescit / Taksim)",
-        name: "Köfteci Hüseyin — Taksim",
-        rating: "4.6",
-        status: "GIDILDI",
-        note: "",
-        mapUrl: "https://maps.app.goo.gl/yo5hnNhXonNq1n9RA",
-        videos: []
-      },
-      // İSTANBUL - FATİH
-      {
-        id: "ist-35",
-        city: "İSTANBUL",
-        district: "Fatih",
-        name: "Karadeniz Pide Salonu — Sezai Usta",
-        rating: "4.7",
-        status: "GIDILDI",
-        note: "",
-        mapUrl: "https://maps.app.goo.gl/jcjwvmGxd8q8f7GS7",
-        videos: []
-      },
-      {
-        id: "ist-36",
-        city: "İSTANBUL",
-        district: "Fatih",
-        name: "Tarihi Kapalı Çarşı Dayday Pastanesi",
-        rating: "4.6",
-        status: "GIDILDI",
-        note: "Elmalı kurabiye",
-        mapUrl: "https://maps.app.goo.gl/M4NsKJhiZQy9JAt8A",
-        videos: []
-      },
-      {
-        id: "ist-37",
-        city: "İSTANBUL",
-        district: "Fatih",
-        name: "Vefa Bozacısı",
-        rating: "4.5",
-        status: "GIDILDI",
-        note: "",
-        mapUrl: "https://maps.app.goo.gl/fNrguany2xAEBqcT9",
-        videos: []
-      },
-      {
-        id: "ist-38",
-        city: "İSTANBUL",
-        district: "Fatih",
-        name: "Tarihi Odabaşı Çiğbörekçisi",
-        rating: "",
-        status: "DENENECEK",
-        note: "",
-        mapUrl: "https://maps.app.goo.gl/B6z4g5zZqdVD483FA",
-        videos: []
-      },
-      // İSTANBUL - ŞİŞLİ / BAKIRKÖY
-      {
-        id: "ist-39",
-        city: "İSTANBUL",
-        district: "Şişli / Bakırköy",
-        name: "Eslem Söğüş — Pangaltı / Kurtuluş / Bakırköy",
-        rating: "4.7",
-        status: "GIDILDI",
-        note: "",
-        mapUrl: "https://maps.app.goo.gl/YFxaBCyDUBdmZtsB8",
-        videos: []
-      },
-      // İSTANBUL - BEYLİKDÜZÜ
-      {
-        id: "ist-40",
-        city: "İSTANBUL",
-        district: "Beylikdüzü (Beykent)",
-        name: "Sanayi Sitesi Trabzon Fırını",
-        rating: "4.5",
-        status: "GIDILDI",
-        note: "Vedat Milor önerisi",
-        mapUrl: "https://maps.app.goo.gl/tmvPgTDjeHY29BKy5",
-        videos: []
-      },
-      {
-        id: "ist-41",
-        city: "İSTANBUL",
-        district: "Beylikdüzü (Beykent)",
-        name: "Mathilda Profiteroles",
-        rating: "4.5",
-        status: "GIDILDI",
-        note: "profitorel, tiramisu",
-        mapUrl: "https://maps.app.goo.gl/Z5nivP8ssaeAKmmD9",
-        videos: ["https://youtube.com/shorts/qjQO5yFh5ko?is=ezqdHNcRLzf0aRHA"]
-      },
-      // İSTANBUL - PENDİK
-      {
-        id: "ist-42",
-        city: "İSTANBUL",
-        district: "Pendik",
-        name: "GaziBurma",
-        rating: "4.4",
-        status: "GIDILDI",
-        note: "Burma Kadayıf",
-        mapUrl: "https://maps.app.goo.gl/75U9FmUDWutvkfPCA",
-        videos: []
-      },
-      // İSTANBUL - ÜMRANİYE
-      {
-        id: "ist-43",
-        city: "İSTANBUL",
-        district: "Ümraniye",
-        name: "Hacı Bekir Künç Baklava & Pasta",
-        rating: "4.2",
-        status: "GIDILDI",
-        note: "Baklava",
-        mapUrl: "https://maps.app.goo.gl/6hD7mETXmWPxm13F7",
-        videos: []
-      },
+<!-- GitHub Sync & Yedek Modal -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <h2>⚙️ GitHub Senkronizasyon & Yedek</h2>
+    <p class="help-text">
+      GitHub Token girdiğinizde yaptığınız her değişiklik doğrudan deponuzdaki <b>data.json</b> dosyasına kaydedilir ve tüm cihazlarda güncellenir.
+    </p>
+    <div class="form-grid">
+      <div>
+        <label>GitHub Kullanıcı Adı</label>
+        <input type="text" id="ghOwner" placeholder="ercintorun" />
+      </div>
+      <div>
+        <label>Repo Adı</label>
+        <input type="text" id="ghRepo" placeholder="yemek-rehberi" />
+      </div>
+    </div>
+    <div class="form-grid">
+      <div>
+        <label>Branch</label>
+        <input type="text" id="ghBranch" placeholder="main" />
+      </div>
+      <div>
+        <label>Dosya Yolu</label>
+        <input type="text" id="ghPath" placeholder="data.json" />
+      </div>
+    </div>
+    <div>
+      <label>GitHub Personal Access Token (Fine-grained: Contents Read & Write)</label>
+      <input type="password" id="ghToken" placeholder="github_pat_..." />
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="exportJson()">JSON İndir</button>
+      <button class="btn-secondary" onclick="document.getElementById('importFile').click()">JSON Yükle</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJson(event)" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModals()">Kapat</button>
+      <button class="btn-primary" onclick="saveSettings()">Ayarları Kaydet & Eşitle</button>
+    </div>
+  </div>
+</div>
 
-      // DENİZLİ
-      {
-        id: "dnz-1",
-        city: "DENİZLİ",
-        district: "Genel",
-        name: "Kebapçı Hüsamettin usta",
-        rating: "13/10",
-        status: "GIDILDI",
-        note: "Kaburga, et, ciğer",
-        mapUrl: "https://maps.app.goo.gl/EeETkDXFsFQxWgsaA",
-        videos: ["https://youtube.com/shorts/AqMEVi4Hiwg?is=OpPnNu1GwO2-8G_o"]
-      },
-      {
-        id: "dnz-2",
-        city: "DENİZLİ",
-        district: "Genel",
-        name: "Hacı Şerif",
-        rating: "9.5/10",
-        status: "GIDILDI",
-        note: "Dondurmali irmik helvası , Antep fistikli",
-        mapUrl: "https://maps.app.goo.gl/daTnTDQZziy2DtTCA",
-        videos: ["https://youtube.com/shorts/AqMEVi4Hiwg?is=OpPnNu1GwO2-8G_o"]
-      },
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
 
-      // İZMİR
-      {
-        id: "izm-1",
-        city: "İZMİR",
-        district: "Buca",
-        name: "Sadece Kuzu Döner",
-        rating: "4.6",
-        status: "GIDILDI",
-        note: "",
-        mapUrl: "https://maps.app.goo.gl/EdQ2Zfynw7skF3R8A",
-        videos: ["https://youtube.com/shorts/d5APT6qLS9I?si=WkJRBPtoLETlQmKv"]
-      },
+  let places = [];
+  let selectedCity = 'ALL';
+  let fileSha = null;
 
-      // ANKARA
-      {
-        id: "ank-1",
-        city: "ANKARA",
-        district: "Söğütözü",
-        name: "Afitap Meyhane",
-        rating: "4.2",
-        status: "GIDILDI",
-        note: "",
-        mapUrl: "https://maps.app.goo.gl/HdfPn4XtLLxVM35Z9",
-        videos: []
-      },
-      {
-        id: "ank-2",
-        city: "ANKARA",
-        district: "Söğütözü",
-        name: "İşler Baklava",
-        rating: "4.4",
-        status: "GIDILDI",
-        note: "Çok temiz",
-        mapUrl: "https://maps.app.goo.gl/1EBRYpFjFy8w5dnx8",
-        videos: ["https://youtube.com/@islerbaklava?si=o78taPNqtwvz6lE5"]
-      },
+  const DEFAULT_CFG = {
+    owner: 'ercintorun',
+    repo: 'yemek-rehberi',
+    branch: 'main',
+    path: 'data.json',
+    token: ''
+  };
 
-      // BURSA
-      {
-        id: "brs-1",
-        city: "BURSA",
-        district: "Yıldırım",
-        name: "Seyyar Kokoreççi — Heykel BKM Kitapçılık önü",
-        rating: "",
-        status: "DENENECEK",
-        note: "",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=BKM+Kitap+Heykel+Bursa",
-        videos: ["https://youtube.com/shorts/dSErVK5QZp0?si=o1Cn2XZf1oO24fZ8"]
-      },
-      {
-        id: "brs-2",
-        city: "BURSA",
-        district: "Genel",
-        name: "Uzan Et",
-        rating: "",
-        status: "DENENECEK",
-        note: "Sadece lokum ye",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=Uzan+Et+Bursa",
-        videos: ["https://youtube.com/shorts/t7gMOWcMlMY?si=LPKGUXoUAXPQsvOY"]
-      },
+  function getCfg() {
+    try {
+      return { ...DEFAULT_CFG, ...JSON.parse(localStorage.getItem('yr_gh_cfg') || '{}') };
+    } catch {
+      return { ...DEFAULT_CFG };
+    }
+  }
 
-      // BALIKESİR
-      {
-        id: "blk-1",
-        city: "BALIKESİR",
-        district: "Genel",
-        name: "Kanaat Lokantası",
-        rating: "",
-        status: "DENENECEK",
-        note: "Pideli paça",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=Kanaat+Lokantasi+Balikesir",
-        videos: []
-      },
-      {
-        id: "blk-2",
-        city: "BALIKESİR",
-        district: "Genel",
-        name: "Sargın",
-        rating: "",
-        status: "DENENECEK",
-        note: "Höşmerim",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=Sargin+Hosmerim+Balikesir",
-        videos: []
-      },
-      {
-        id: "blk-3",
-        city: "BALIKESİR",
-        district: "Genel",
-        name: "Tostçu Ramis",
-        rating: "",
-        status: "DENENECEK",
-        note: "",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=Tostcu+Ramis+Balikesir",
-        videos: []
-      },
-      {
-        id: "blk-4",
-        city: "BALIKESİR",
-        district: "Genel",
-        name: "Aslanboğa Kokoreç",
-        rating: "",
-        status: "DENENECEK",
-        note: "",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=Aslanboga+Kokorec+Balikesir",
-        videos: []
-      },
-      {
-        id: "blk-5",
-        city: "BALIKESİR",
-        district: "Genel",
-        name: "Baysal Lahmacun & Limonatacı Dayı",
-        rating: "",
-        status: "DENENECEK",
-        note: "",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=Baysal+Lahmacun+Balikesir",
-        videos: ["https://www.instagram.com/reel/DYhAjauM8ng/?igsh=OHRsc3BiaTBlZHA="]
-      },
+  function setStatus(text, type = '') {
+    const el = document.getElementById('syncStatus');
+    el.textContent = text;
+    el.className = 'sync-badge ' + type;
+  }
 
-      // ÇANAKKALE
-      {
-        id: "cnk-1",
-        city: "ÇANAKKALE",
-        district: "Genel",
-        name: "Soon Pizza",
-        rating: "",
-        status: "DENENECEK",
-        note: "",
-        mapUrl: "https://maps.app.goo.gl/3BGBxWfb5kkfov348",
-        videos: ["https://youtube.com/shorts/4OLRcjSJSiY?si=xxbPebL8rEzkB3ih"]
-      },
+  function utf8ToBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    bytes.forEach((b) => (bin += String.fromCharCode(b)));
+    return btoa(bin);
+  }
 
-      // AYDIN
-      {
-        id: "ayd-1",
-        city: "AYDIN",
-        district: "Söke",
-        name: "Arzun 2 Pide ve Lahmacun",
-        rating: "",
-        status: "DENENECEK",
-        note: "",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=Arzun+2+Pide+Lahmacun+Soke+Aydin",
-        videos: []
-      },
+  function base64ToUtf8(b64) {
+    const bin = atob(b64.replace(/\s/g, ''));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
 
-      // ADANA
-      {
-        id: "adn-1",
-        city: "ADANA",
-        district: "Genel",
-        name: "Kaya Kebap",
-        rating: "",
-        status: "DENENECEK",
-        note: "",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=Kaya+Kebap+Adana",
-        videos: []
-      },
-      {
-        id: "adn-2",
-        city: "ADANA",
-        district: "Genel",
-        name: "Kifidis — Büyüksaat",
-        rating: "",
-        status: "DENENECEK",
-        note: "",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=Kifidis+Buyuksaat+Adana",
-        videos: ["https://www.instagram.com/reel/Dge5HP1oc4n/?lqvp=MWl0bXdwN3pyNDU1aA=="]
-      },
+  async function loadData() {
+    const cfg = getCfg();
+    const cached = localStorage.getItem('yr_places_cache');
+    if (cached) {
+      try { places = JSON.parse(cached); initFilters(); render(); } catch {}
+    }
 
-      // MERSİN
-      {
-        id: "mrs-1",
-        city: "MERSİN",
-        district: "Tarsus",
-        name: "Sütlaç & Kazandibi",
-        rating: "",
-        status: "?",
-        note: "",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=Sutlac+Kazandibi+Tarsus+Mersin",
-        videos: ["https://www.instagram.com/reel/C11dZCltjby/?igsh=MW4zZ3hrNTE1cTcxYw=="]
-      },
-      {
-        id: "mrs-2",
-        city: "MERSİN",
-        district: "Tarsus",
-        name: "Akın Humus",
-        rating: "",
-        status: "DENENECEK",
-        note: "",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=Akin+Humus+Tarsus+Mersin",
-        videos: []
-      },
-      {
-        id: "mrs-3",
-        city: "MERSİN",
-        district: "Tarsus",
-        name: "Tarsuslu [?] Usta",
-        rating: "",
-        status: "?",
-        note: "",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=Tarsus+Mersin",
-        videos: []
-      },
-      {
-        id: "mrs-4",
-        city: "MERSİN",
-        district: "Tarsus",
-        name: "Kerebiççi Oğuz",
-        rating: "",
-        status: "DENENECEK",
-        note: "",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=Kerebicci+Oguz+Tarsus+Mersin",
-        videos: []
-      },
-      {
-        id: "mrs-5",
-        city: "MERSİN",
-        district: "Tarsus",
-        name: "Borsa Tantuni",
-        rating: "",
-        status: "DENENECEK",
-        note: "",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=Borsa+Tantuni+Tarsus+Mersin",
-        videos: []
-      },
-      {
-        id: "mrs-6",
-        city: "MERSİN",
-        district: "Tarsus",
-        name: "Dondurmacı Halil",
-        rating: "",
-        status: "DENENECEK",
-        note: "Tahinli ekmek",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=Dondurmaci+Halil+Tarsus+Mersin",
-        videos: []
-      },
-
-      // HATAY
-      {
-        id: "hty-1",
-        city: "HATAY",
-        district: "İskenderun",
-        name: "Sütlü Kavurma",
-        rating: "",
-        status: "?",
-        note: "",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=Sutlu+Kavurma+Iskenderun+Hatay",
-        videos: ["https://youtube.com/shorts/nBuwOCLKKKo?si=mzHtNs8d7s7iZvgp"]
-      },
-
-      // KİLİS
-      {
-        id: "kls-1",
-        city: "KİLİS",
-        district: "Genel",
-        name: "Dergah Unlu Mamülleri",
-        rating: "",
-        status: "DENENECEK",
-        note: "Kerebiç",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=Dergah+Unlu+Mamulleri+Kilis",
-        videos: ["https://youtube.com/shorts/OuSdYicvQ2k?si=j-Kf48GroKxort4J"]
-      },
-
-      // BAYBURT
-      {
-        id: "byb-1",
-        city: "BAYBURT",
-        district: "Genel",
-        name: "Zafer Lokantası",
-        rating: "",
-        status: "DENENECEK",
-        note: "Döner",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=Zafer+Lokantasi+Bayburt",
-        videos: []
-      }
-    ];
-
-    // =========================================================================
-    // 2. DURUM YÖNETİMİ (STATE) & LOCALSTORAGE
-    // =========================================================================
-    const STORAGE_KEY = "yemek_rehberi_places_v1";
-    const THEME_KEY = "yemek_rehberi_theme_v1";
-
-    let places = [];
-    let selectedCity = "ALL";
-    let selectedDistrict = "ALL";
-    let selectedStatus = "ALL";
-    let searchQuery = "";
-
-    function loadPlaces() {
+    if (cfg.token) {
+      setStatus('GitHub çekiliyor...', 'saving');
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            places = parsed;
-            return;
+        const url = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.path}?ref=${cfg.branch}&t=${Date.now()}`;
+        const res = await fetch(url, {
+          headers: {
+            Authorization: `Bearer ${cfg.token}`,
+            Accept: 'application/vnd.github+json'
           }
-        }
-      } catch (e) {
-        console.error("LocalStorage okuma hatası:", e);
-      }
-      places = JSON.parse(JSON.stringify(INITIAL_PLACES));
-      savePlacesToStorage();
-    }
-
-    function savePlacesToStorage() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(places));
-      } catch (e) {
-        showToast("⚠️ Tarayıcı hafızasına kaydedilemedi");
-      }
-    }
-
-    // =========================================================================
-    // 3. TEMA YÖNETİMİ (KOYU / AÇIK MOD)
-    // =========================================================================
-    function initTheme() {
-      const savedTheme = localStorage.getItem(THEME_KEY);
-      const htmlEl = document.documentElement;
-      if (savedTheme === "light") {
-        htmlEl.classList.remove("dark");
-        document.getElementById("themeIcon").textContent = "🌙";
-      } else {
-        htmlEl.classList.add("dark");
-        document.getElementById("themeIcon").textContent = "☀️";
-      }
-    }
-
-    function toggleTheme() {
-      const htmlEl = document.documentElement;
-      const isDark = htmlEl.classList.toggle("dark");
-      localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
-      document.getElementById("themeIcon").textContent = isDark ? "☀️" : "🌙";
-    }
-
-    // =========================================================================
-    // 4. FİLTRELEME VE ARAYÜZ OLUŞTURMA
-    // =========================================================================
-    function getUniqueCities() {
-      const cityOrder = [];
-      places.forEach(p => {
-        if (!cityOrder.includes(p.city)) cityOrder.push(p.city);
-      });
-      return cityOrder;
-    }
-
-    function renderCityPills() {
-      const container = document.getElementById("cityPills");
-      const cities = getUniqueCities();
-      const citySuggestions = document.getElementById("citySuggestions");
-
-      citySuggestions.innerHTML = cities.map(c => `<option value="${c}">`).join("");
-
-      const allCount = places.length;
-      let html = `
-        <button onclick="selectCity('ALL')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition ${
-          selectedCity === "ALL"
-            ? "bg-amber-500 text-white shadow-xs"
-            : "bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-stone-200 dark:hover:bg-slate-700"
-        }">
-          Tümü (${allCount})
-        </button>
-      `;
-
-      cities.forEach(city => {
-        const count = places.filter(p => p.city === city).length;
-        const active = selectedCity === city;
-        html += `
-          <button onclick="selectCity('${city}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition ${
-            active
-              ? "bg-amber-500 text-white shadow-xs"
-              : "bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-stone-200 dark:hover:bg-slate-700"
-          }">
-            ${formatCityTitle(city)} <span class="opacity-75 text-[10px]">(${count})</span>
-          </button>
-        `;
-      });
-
-      container.innerHTML = html;
-    }
-
-    function formatCityTitle(city) {
-      return city.charAt(0).toLocaleUpperCase('tr-TR') + city.slice(1).toLocaleLowerCase('tr-TR');
-    }
-
-    function updateDistrictDropdown() {
-      const select = document.getElementById("districtSelect");
-      const filteredByCity = selectedCity === "ALL"
-        ? places
-        : places.filter(p => p.city === selectedCity);
-
-      const districts = [];
-      filteredByCity.forEach(p => {
-        if (p.district && !districts.includes(p.district)) {
-          districts.push(p.district);
-        }
-      });
-
-      let html = `<option value="ALL">📍 Tüm Semtler (${districts.length})</option>`;
-      districts.forEach(d => {
-        const cnt = filteredByCity.filter(p => p.district === d).length;
-        html += `<option value="${escapeHtml(d)}" ${selectedDistrict === d ? "selected" : ""}>${escapeHtml(d)} (${cnt})</option>`;
-      });
-
-      select.innerHTML = html;
-      if (!districts.includes(selectedDistrict)) {
-        selectedDistrict = "ALL";
-      }
-    }
-
-    function selectCity(city) {
-      selectedCity = city;
-      selectedDistrict = "ALL";
-      renderCityPills();
-      updateDistrictDropdown();
-      renderRestaurants();
-    }
-
-    document.getElementById("districtSelect").addEventListener("change", (e) => {
-      selectedDistrict = e.target.value;
-      renderRestaurants();
-    });
-
-    function setStatusFilter(status) {
-      selectedStatus = status;
-      document.querySelectorAll(".status-tab").forEach(btn => {
-        const isTarget = btn.getAttribute("data-status") === status;
-        if (isTarget) {
-          btn.className = "status-tab px-2.5 py-1 rounded-lg transition bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs";
-        } else {
-          btn.className = "status-tab px-2.5 py-1 rounded-lg transition text-slate-500 dark:text-slate-400";
-        }
-      });
-      renderRestaurants();
-    }
-
-    // Arama dinleyicisi
-    const searchInput = document.getElementById("searchInput");
-    const clearSearchBtn = document.getElementById("clearSearchBtn");
-
-    searchInput.addEventListener("input", (e) => {
-      searchQuery = e.target.value.trim().toLocaleLowerCase('tr-TR');
-      clearSearchBtn.classList.toggle("hidden", searchQuery.length === 0);
-      renderRestaurants();
-    });
-
-    function clearSearch() {
-      searchInput.value = "";
-      searchQuery = "";
-      clearSearchBtn.classList.add("hidden");
-      renderRestaurants();
-    }
-
-    function resetAllFilters() {
-      selectedCity = "ALL";
-      selectedDistrict = "ALL";
-      selectedStatus = "ALL";
-      clearSearch();
-      setStatusFilter("ALL");
-      renderCityPills();
-      updateDistrictDropdown();
-      renderRestaurants();
-    }
-
-    // =========================================================================
-    // 5. FİLTRELENMİŞ LİSTE VE KART RENDERING
-    // =========================================================================
-    function getFilteredPlaces() {
-      return places.filter(p => {
-        if (selectedCity !== "ALL" && p.city !== selectedCity) return false;
-        if (selectedDistrict !== "ALL" && p.district !== selectedDistrict) return false;
-
-        if (selectedStatus === "DENENECEK" && p.status !== "DENENECEK") return false;
-        if (selectedStatus === "GIDILDI" && p.status !== "GIDILDI") return false;
-
-        if (searchQuery) {
-          const haystack = `${p.name} ${p.city} ${p.district} ${p.note} ${p.rating}`.toLocaleLowerCase('tr-TR');
-          if (!haystack.includes(searchQuery)) return false;
-        }
-        return true;
-      });
-    }
-
-    function parseNumericRating(ratingStr) {
-      if (!ratingStr) return -1;
-      if (ratingStr.includes("/")) {
-        const parts = ratingStr.split("/");
-        const num = parseFloat(parts[0]);
-        const den = parseFloat(parts[1]) || 10;
-        return (num / den) * 5; // 5 üzerinden normalize et
-      }
-      const val = parseFloat(ratingStr.replace(",", "."));
-      return isNaN(val) ? -1 : val;
-    }
-
-    function buildCardHtml(place, isModalPreview = false) {
-      const isDenenecek = place.status === "DENENECEK";
-      const isQuestion = place.status === "?";
-
-      // Durum rozeti
-      let statusBadge = "";
-      if (isDenenecek) {
-        statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300 border border-amber-200/60 dark:border-amber-500/30">⏳ DENENECEK</span>`;
-      } else if (isQuestion) {
-        statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold bg-purple-100 text-purple-800 dark:bg-purple-500/20 dark:text-purple-300 border border-purple-200/60 dark:border-purple-500/30">❓ BELİRSİZ</span>`;
-      } else {
-        statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-500/30">✅ GİDİLDİ</span>`;
-      }
-
-      // Puan rozeti
-      const ratingBadge = place.rating
-        ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-extrabold bg-amber-500/15 text-amber-700 dark:text-amber-300 shrink-0">⭐ ${escapeHtml(place.rating)}</span>`
-        : `<span class="inline-flex items-center px-2 py-1 rounded-xl text-[11px] font-medium bg-stone-100 dark:bg-slate-800 text-slate-400 shrink-0">Puansız</span>`;
-
-      // Not kutusu
-      const noteHtml = place.note
-        ? `<div class="mt-2.5 p-2.5 rounded-xl bg-stone-50 dark:bg-slate-800/70 border border-stone-200/70 dark:border-slate-700/70 text-xs text-slate-700 dark:text-slate-200 leading-relaxed flex items-start gap-2">
-             <span class="shrink-0 mt-0.5">🍽️</span>
-             <span>${escapeHtml(place.note)}</span>
-           </div>`
-        : "";
-
-      // Video butonları (YouTube vs Instagram ayrımı)
-      let videoButtonsHtml = "";
-      if (place.videos && place.videos.length > 0) {
-        videoButtonsHtml = place.videos.map((vUrl, idx) => {
-          const isInsta = vUrl.toLowerCase().includes("instagram.com");
-          const label = place.videos.length > 1
-            ? (isInsta ? `Reels ${idx + 1}` : `Shorts ${idx + 1}`)
-            : (isInsta ? "Instagram Reels" : "Videoyu İzle");
-
-          const btnStyle = isInsta
-            ? "bg-gradient-to-r from-fuchsia-600 to-pink-600 hover:from-fuchsia-700 hover:to-pink-700 text-white shadow-pink-500/20"
-            : "bg-rose-600 hover:bg-rose-700 text-white shadow-rose-500/20";
-
-          return `
-            <a href="${escapeHtml(vUrl)}" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-[115px] py-2.5 px-3 rounded-xl ${btnStyle} font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
-              <span>${isInsta ? "📸" : "🎬"}</span>
-              <span>${label}</span>
-            </a>
-          `;
-        }).join("");
-      }
-
-      // Harita butonu
-      const mapButtonHtml = place.mapUrl
-        ? `<a href="${escapeHtml(place.mapUrl)}" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-[120px] py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm shadow-sky-600/20 active:scale-95 transition">
-             <span>📍</span>
-             <span>Haritada Aç</span>
-           </a>`
-        : "";
-
-      // Alt hızlı yönetim çubuğu (Kart içinde durum değiştirme ve düzenleme)
-      const cardControlsHtml = isModalPreview ? "" : `
-        <div class="mt-3 pt-2.5 border-t border-stone-100 dark:border-slate-800/80 flex items-center justify-between text-[11px]">
-          <button onclick="togglePlaceStatus('${place.id}')" class="font-semibold text-slate-500 hover:text-amber-600 dark:text-slate-400 dark:hover:text-amber-400 flex items-center gap-1 py-1 px-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-slate-800 transition">
-            <span>🔄</span>
-            <span>${isDenenecek ? "Gidildi İşaretle" : "Denenecek Yap"}</span>
-          </button>
-          <button onclick="openEditModal('${place.id}')" class="font-semibold text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 py-1 px-2 rounded-lg hover:bg-stone-100 dark:hover:bg-slate-800 transition">
-            ✏️ Düzenle
-          </button>
-        </div>
-      `;
-
-      return `
-        <article class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-stone-200/80 dark:border-slate-800 shadow-xs hover:shadow-md transition flex flex-col justify-between">
-          <div>
-            <!-- Üst Satır: Konum Etiketi + Durum Rozeti -->
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="text-[11px] font-bold tracking-wide text-amber-600 dark:text-amber-400 truncate">
-                ${escapeHtml(place.city)} ${place.district && place.district !== "Genel" ? `• ${escapeHtml(place.district)}` : ""}
-              </span>
-              ${statusBadge}
-            </div>
-
-            <!-- Başlık & Puan -->
-            <div class="flex items-start justify-between gap-2.5">
-              <h2 class="text-[15px] font-extrabold text-slate-900 dark:text-white leading-snug">
-                ${escapeHtml(place.name)}
-              </h2>
-              ${ratingBadge}
-            </div>
-
-            <!-- Yemek / Not Kutusu -->
-            ${noteHtml}
-          </div>
-
-          <!-- Aksiyon Butonları & Durum Değiştirici -->
-          <div class="mt-3.5">
-            <div class="flex flex-wrap items-center gap-2">
-              ${mapButtonHtml}
-              ${videoButtonsHtml}
-            </div>
-            ${cardControlsHtml}
-          </div>
-        </article>
-      `;
-    }
-
-    function renderRestaurants() {
-      const listEl = document.getElementById("restaurantList");
-      const emptyEl = document.getElementById("emptyState");
-      const sortMode = document.getElementById("sortSelect").value;
-
-      let filtered = getFilteredPlaces();
-
-      // Sıralama uygula
-      if (sortMode === "RATING_DESC") {
-        filtered = [...filtered].sort((a, b) => parseNumericRating(b.rating) - parseNumericRating(a.rating));
-      } else if (sortMode === "NAME_ASC") {
-        filtered = [...filtered].sort((a, b) => a.name.localeCompare(b.name, 'tr-TR'));
-      }
-
-      // Üst sayaçları güncelle
-      const totalDenenecek = places.filter(p => p.status === "DENENECEK").length;
-      const totalGidildi = places.filter(p => p.status === "GIDILDI").length;
-      document.getElementById("totalBadge").textContent = places.length;
-      document.getElementById("statsSubtext").textContent = `${totalDenenecek} denenecek • ${totalGidildi} gidildi`;
-
-      document.getElementById("resultSummary").textContent = `${filtered.length} mekan listeleniyor`;
-
-      if (filtered.length === 0) {
-        listEl.innerHTML = "";
-        emptyEl.classList.remove("hidden");
-      } else {
-        emptyEl.classList.add("hidden");
-        listEl.innerHTML = filtered.map(p => buildCardHtml(p, false)).join("");
-      }
-    }
-
-    // =========================================================================
-    // 6. KULLANICI ETKİLEŞİMLERİ (DURUM DEĞİŞTİRME, EKLEME, RASTGELE SEÇİCİ)
-    // =========================================================================
-    function togglePlaceStatus(id) {
-      const idx = places.findIndex(p => p.id === id);
-      if (idx === -1) return;
-
-      const current = places[idx].status;
-      places[idx].status = current === "DENENECEK" ? "GIDILDI" : "DENENECEK";
-      savePlacesToStorage();
-      renderRestaurants();
-      showToast(places[idx].status === "GIDILDI" ? "✅ Gidildi olarak işaretlendi!" : "⏳ Denenecek listesine alındı");
-    }
-
-    // Rastgele Mekan Seçici
-    function openRandomPicker() {
-      const candidates = getFilteredPlaces();
-      if (candidates.length === 0) {
-        showToast("🎲 Seçim için önce filtreleri genişletin!");
+        });
+        if (!res.ok) throw new Error('API ' + res.status);
+        const data = await res.json();
+        fileSha = data.sha;
+        places = JSON.parse(base64ToUtf8(data.content));
+        localStorage.setItem('yr_places_cache', JSON.stringify(places));
+        setStatus('GitHub Bağlı', 'ok');
+        initFilters();
+        render();
         return;
-      }
-      document.getElementById("randomModal").classList.remove("hidden");
-      pickRandomPlace();
-    }
-
-    function pickRandomPlace() {
-      const candidates = getFilteredPlaces();
-      if (candidates.length === 0) return;
-      const randomPlace = candidates[Math.floor(Math.random() * candidates.length)];
-      document.getElementById("randomResultCard").innerHTML = buildCardHtml(randomPlace, true);
-    }
-
-    // Yeni Mekan Ekleme / Düzenleme Modalı
-    function openAddModal() {
-      document.getElementById("addModalTitle").innerHTML = `<span>✨</span> Yeni Mekan Ekle`;
-      document.getElementById("editPlaceId").value = "";
-      document.getElementById("placeForm").reset();
-      if (selectedCity !== "ALL") document.getElementById("fCity").value = selectedCity;
-      if (selectedDistrict !== "ALL") document.getElementById("fDistrict").value = selectedDistrict;
-      document.getElementById("addModal").classList.remove("hidden");
-    }
-
-    function openEditModal(id) {
-      const place = places.find(p => p.id === id);
-      if (!place) return;
-
-      document.getElementById("addModalTitle").innerHTML = `<span>✏️</span> Mekanı Düzenle`;
-      document.getElementById("editPlaceId").value = place.id;
-      document.getElementById("fName").value = place.name;
-      document.getElementById("fCity").value = place.city;
-      document.getElementById("fDistrict").value = place.district === "Genel" ? "" : place.district;
-      document.getElementById("fRating").value = place.rating || "";
-      document.getElementById("fStatus").value = place.status || "DENENECEK";
-      document.getElementById("fNote").value = place.note || "";
-      document.getElementById("fMap").value = place.mapUrl || "";
-      document.getElementById("fVideo").value = (place.videos && place.videos[0]) ? place.videos[0] : "";
-
-      document.getElementById("addModal").classList.remove("hidden");
-    }
-
-    function savePlaceForm(e) {
-      e.preventDefault();
-      const editId = document.getElementById("editPlaceId").value;
-      const name = document.getElementById("fName").value.trim();
-      const city = document.getElementById("fCity").value.trim().toLocaleUpperCase('tr-TR');
-      const district = document.getElementById("fDistrict").value.trim() || "Genel";
-      const rating = document.getElementById("fRating").value.trim();
-      const status = document.getElementById("fStatus").value;
-      const note = document.getElementById("fNote").value.trim();
-      const mapUrl = document.getElementById("fMap").value.trim();
-      const videoUrl = document.getElementById("fVideo").value.trim();
-
-      if (!name || !city) return;
-
-      if (editId) {
-        const idx = places.findIndex(p => p.id === editId);
-        if (idx !== -1) {
-          const existingVideos = places[idx].videos || [];
-          const updatedVideos = videoUrl
-            ? (existingVideos.length > 1 ? [videoUrl, ...existingVideos.slice(1)] : [videoUrl])
-            : [];
-
-          places[idx] = {
-            ...places[idx],
-            name, city, district, rating, status, note, mapUrl,
-            videos: updatedVideos
-          };
-          showToast("✅ Mekan güncellendi!");
-        }
-      } else {
-        const newPlace = {
-          id: "custom-" + Date.now(),
-          name,
-          city,
-          district,
-          rating,
-          status,
-          note,
-          mapUrl: mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name + " " + city)}`,
-          videos: videoUrl ? [videoUrl] : []
-        };
-        places.unshift(newPlace);
-        showToast("🎉 Yeni mekan rehbere eklendi!");
-      }
-
-      savePlacesToStorage();
-      renderCityPills();
-      updateDistrictDropdown();
-      renderRestaurants();
-      closeModal("addModal");
-    }
-
-    // Yedekleme İşlemleri
-    function openBackupModal() {
-      document.getElementById("importJsonArea").value = "";
-      document.getElementById("backupModal").classList.remove("hidden");
-    }
-
-    function copyJsonBackup() {
-      const jsonStr = JSON.stringify(places, null, 2);
-      const tempTextArea = document.createElement("textarea");
-      tempTextArea.value = jsonStr;
-      document.body.appendChild(tempTextArea);
-      tempTextArea.select();
-      try {
-        document.execCommand("copy");
-        showToast("📋 Liste panoya kopyalandı!");
-      } catch (err) {
-        showToast("⚠️ Kopyalama başarısız oldu");
-      }
-      document.body.removeChild(tempTextArea);
-    }
-
-    function downloadJsonBackup() {
-      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(places, null, 2));
-      const downloadAnchor = document.createElement("a");
-      downloadAnchor.setAttribute("href", dataStr);
-      downloadAnchor.setAttribute("download", `yemek-rehberi-yedek-${new Date().toISOString().slice(0,10)}.json`);
-      document.body.appendChild(downloadAnchor);
-      downloadAnchor.click();
-      downloadAnchor.remove();
-      showToast("💾 Yedek dosyası indirildi!");
-    }
-
-    function importJsonBackup() {
-      const raw = document.getElementById("importJsonArea").value.trim();
-      if (!raw) {
-        showToast("⚠️ Lütfen önce JSON verisi yapıştırın");
-        return;
-      }
-      try {
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed) || parsed.length === 0) {
-          throw new Error("Geçersiz liste");
-        }
-        places = parsed;
-        savePlacesToStorage();
-        resetAllFilters();
-        closeModal("backupModal");
-        showToast(`✅ ${places.length} mekan başarıyla yüklendi!`);
       } catch (e) {
-        showToast("❌ Geçersiz JSON formatı!");
+        setStatus('GitHub Okuma Hatası', 'err');
       }
     }
 
-    function resetToOriginalList() {
-      places = JSON.parse(JSON.stringify(INITIAL_PLACES));
-      savePlacesToStorage();
-      resetAllFilters();
-      closeModal("backupModal");
-      showToast("🔄 Orijinal Google Keep listesine dönüldü");
+    try {
+      const res = await fetch('./data.json?t=' + Date.now());
+      if (res.ok) {
+        places = await res.json();
+        localStorage.setItem('yr_places_cache', JSON.stringify(places));
+        setStatus(cfg.token ? 'Önbellek' : 'Salt Okunur (data.json)', '');
+        initFilters();
+        render();
+      }
+    } catch {
+      if (!places.length) setStatus('Veri Bulunamadı', 'err');
     }
+  }
 
-    // =========================================================================
-    // 7. YARDIMCI FONKSİYONLAR
-    // =========================================================================
-    function closeModal(modalId) {
-      document.getElementById(modalId).classList.add("hidden");
+  async function persistData(commitMsg = 'Update data.json') {
+    localStorage.setItem('yr_places_cache', JSON.stringify(places));
+    const cfg = getCfg();
+    if (!cfg.token) {
+      setStatus('Sadece Bu Cihazda', 'saving');
+      return;
     }
+    setStatus('GitHub’a yazılıyor...', 'saving');
+    try {
+      const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.path}`;
+      if (!fileSha) {
+        const check = await fetch(`${apiUrl}?ref=${cfg.branch}`, {
+          headers: { Authorization: `Bearer ${cfg.token}` }
+        });
+        if (check.ok) {
+          const j = await check.json();
+          fileSha = j.sha;
+        }
+      }
+      const body = {
+        message: commitMsg,
+        content: utf8ToBase64(JSON.stringify(places, null, 2)),
+        branch: cfg.branch
+      };
+      if (fileSha) body.sha = fileSha;
 
-    // Modal dışına tıklayınca kapatma
-    ["randomModal", "addModal", "backupModal"].forEach(id => {
-      document.getElementById(id).addEventListener("click", (e) => {
-        if (e.target.id === id) closeModal(id);
+      const res = await fetch(apiUrl, {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${cfg.token}`,
+          Accept: 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(body)
       });
-    });
+      if (!res.ok) throw new Error('PUT ' + res.status);
+      const out = await res.json();
+      fileSha = out.content.sha;
+      setStatus('GitHub Güncellendi ✓', 'ok');
+    } catch (e) {
+      console.error(e);
+      setStatus('GitHub Yazma Hatası!', 'err');
+      alert('GitHub kaydı başarısız oldu. Token yetkisini (Contents: Read and write) kontrol edin.');
+    }
+  }
 
-    let toastTimer = null;
-    function showToast(msg) {
-      const toastEl = document.getElementById("toast");
-      const textEl = document.getElementById("toastText");
-      textEl.textContent = msg;
-      toastEl.classList.remove("opacity-0");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toastEl.classList.add("opacity-0");
-      }, 2400);
+  function initFilters() {
+    const cities = ['ALL', ...new Set(places.map((p) => p.city).filter(Boolean))];
+    const pills = document.getElementById('cityPills');
+    pills.innerHTML = cities
+      .map(
+        (c) =>
+          `<button class="pill ${c === selectedCity ? 'active' : ''}" onclick="selectCity('${c}')">${
+            c === 'ALL' ? 'Tümü' : c
+          }</button>`
+      )
+      .join('');
+    updateDistricts();
+  }
+
+  function selectCity(city) {
+    selectedCity = city;
+    initFilters();
+    render();
+  }
+
+  function updateDistricts() {
+    const sel = document.getElementById('districtFilter');
+    const prev = sel.value;
+    const subset = selectedCity === 'ALL' ? places : places.filter((p) => p.city === selectedCity);
+    const districts = [...new Set(subset.map((p) => p.district).filter(Boolean))].sort((a, b) =>
+      a.localeCompare(b, 'tr')
+    );
+    sel.innerHTML =
+      `<option value="ALL">Tüm Semtler (${districts.length})</option>` +
+      districts.map((d) => `<option value="${d}">${d}</option>`).join('');
+    if (districts.includes(prev)) sel.value = prev;
+  }
+
+  function getFiltered() {
+    const q = document.getElementById('searchInput').value.trim().toLocaleLowerCase('tr');
+    const dist = document.getElementById('districtFilter').value;
+    const st = document.getElementById('statusFilter').value;
+
+    return places.filter((p) => {
+      if (selectedCity !== 'ALL' && p.city !== selectedCity) return false;
+      if (dist !== 'ALL' && p.district !== dist) return false;
+      if (st !== 'ALL' && (p.status || '?') !== st) return false;
+      if (q) {
+        const hay = `${p.name} ${p.city} ${p.district} ${p.note}`.toLocaleLowerCase('tr');
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function render() {
+    const list = getFiltered();
+    const gCount = list.filter((p) => p.status === 'GIDILDI').length;
+    const dCount = list.filter((p) => p.status === 'DENENECEK').length;
+    document.getElementById('countLabel').textContent = `${list.length} mekan (${dCount} denenecek, ${gCount} gidildi)`;
+
+    const container = document.getElementById('placeList');
+    if (!list.length) {
+      container.innerHTML = `<div style="text-align:center;color:var(--muted);padding:40px 10px;">Eşleşen mekan bulunamadı.</div>`;
+      return;
     }
 
-    function escapeHtml(str) {
-      if (!str) return "";
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
+    container.innerHTML = list
+      .map((p) => {
+        const st = p.status || '?';
+        const stLabel = st === 'GIDILDI' ? '✓ Gidildi' : st === 'DENENECEK' ? 'Denenecek' : '? Belirsiz';
+        const stClass = st === 'GIDILDI' ? 'st-GIDILDI' : st === 'DENENECEK' ? 'st-DENENECEK' : 'st-UNKNOWN';
+
+        const videosHtml = (p.videos || [])
+          .map((v, idx) => {
+            const isIg = v.includes('instagram.com');
+            return `<a class="btn-link" href="${v}" target="_blank" rel="noopener">${isIg ? '📸 Reels' : '🎬 Shorts'}${
+              p.videos.length > 1 ? ' ' + (idx + 1) : ''
+            }</a>`;
+          })
+          .join('');
+
+        return `
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="place-name">${escapeHtml(p.name)}</div>
+              <div class="place-loc">📍 ${escapeHtml(p.city)}${p.district ? ' • ' + escapeHtml(p.district) : ''}</div>
+            </div>
+            <div class="badges">
+              ${p.rating ? `<span class="rating">⭐ ${escapeHtml(p.rating)}</span>` : ''}
+              <button class="status-btn ${stClass}" onclick="toggleStatus('${p.id}')">${stLabel}</button>
+            </div>
+          </div>
+          ${p.note ? `<div class="note">📝 ${escapeHtml(p.note)}</div>` : ''}
+          <div class="actions">
+            ${p.mapUrl ? `<a class="btn-link" href="${p.mapUrl}" target="_blank" rel="noopener">🗺️ Harita</a>` : ''}
+            ${videosHtml}
+            <button class="btn-edit" onclick="openPlaceModal('${p.id}')">Düzenle</button>
+          </div>
+        </div>`;
+      })
+      .join('');
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  async function toggleStatus(id) {
+    const item = places.find((p) => p.id === id);
+    if (!item) return;
+    item.status = item.status === 'GIDILDI' ? 'DENENECEK' : 'GIDILDI';
+    render();
+    await persistData(`Durum güncellendi: ${item.name}`);
+  }
+
+  function pickRandom() {
+    const list = getFiltered();
+    if (!list.length) return alert('Bu filtrede mekan yok.');
+    const pick = list[Math.floor(Math.random() * list.length)];
+    alert(`🎲 Öneri:\n\n${pick.name} (${pick.city} - ${pick.district})\n${pick.note ? 'Not: ' + pick.note : ''}`);
+  }
+
+  function openPlaceModal(id = '') {
+    const modal = document.getElementById('placeModal');
+    const delBtn = document.getElementById('deleteBtn');
+    if (id) {
+      const p = places.find((x) => x.id === id);
+      document.getElementById('modalTitle').textContent = 'Mekanı Düzenle';
+      document.getElementById('editId').value = p.id;
+      document.getElementById('fName').value = p.name || '';
+      document.getElementById('fCity').value = p.city || '';
+      document.getElementById('fDistrict').value = p.district || '';
+      document.getElementById('fRating').value = p.rating || '';
+      document.getElementById('fStatus').value = p.status || 'DENENECEK';
+      document.getElementById('fNote').value = p.note || '';
+      document.getElementById('fMapUrl').value = p.mapUrl || '';
+      document.getElementById('fVideos').value = (p.videos || []).join('\n');
+      delBtn.style.display = 'block';
+    } else {
+      document.getElementById('modalTitle').textContent = 'Yeni Mekan Ekle';
+      document.getElementById('editId').value = '';
+      document.getElementById('fName').value = '';
+      document.getElementById('fCity').value = selectedCity !== 'ALL' ? selectedCity : 'İSTANBUL';
+      document.getElementById('fDistrict').value = '';
+      document.getElementById('fRating').value = '';
+      document.getElementById('fStatus').value = 'DENENECEK';
+      document.getElementById('fNote').value = '';
+      document.getElementById('fMapUrl').value = '';
+      document.getElementById('fVideos').value = '';
+      delBtn.style.display = 'none';
+    }
+    modal.classList.add('open');
+  }
+
+  async function savePlace() {
+    const name = document.getElementById('fName').value.trim();
+    const city = document.getElementById('fCity').value.trim().toLocaleUpperCase('tr');
+    if (!name || !city) return alert('Mekan adı ve şehir zorunludur.');
+
+    const payload = {
+      name,
+      city,
+      district: document.getElementById('fDistrict').value.trim(),
+      rating: document.getElementById('fRating').value.trim(),
+      status: document.getElementById('fStatus').value,
+      note: document.getElementById('fNote').value.trim(),
+      mapUrl: document.getElementById('fMapUrl').value.trim(),
+      videos: document
+        .getElementById('fVideos')
+        .value.split('\n')
+        .map((s) => s.trim())
+        .filter(Boolean)
+    };
+
+    const editId = document.getElementById('editId').value;
+    if (editId) {
+      const idx = places.findIndex((p) => p.id === editId);
+      if (idx > -1) places[idx] = { ...places[idx], ...payload };
+    } else {
+      places.unshift({ id: 'custom-' + Date.now(), ...payload });
     }
 
-    // =========================================================================
-    // 8. BAŞLATMA
-    // =========================================================================
-    window.addEventListener("DOMContentLoaded", () => {
-      initTheme();
-      loadPlaces();
-      renderCityPills();
-      updateDistrictDropdown();
-      renderRestaurants();
-    });
-  </script>
+    closeModals();
+    initFilters();
+    render();
+    await persistData(editId ? `Düzenlendi: ${name}` : `Eklendi: ${name}`);
+  }
+
+  async function deletePlace() {
+    const editId = document.getElementById('editId').value;
+    if (!editId || !confirm('Bu mekanı silmek istediğinize emin misiniz?')) return;
+    const target = places.find((p) => p.id === editId);
+    places = places.filter((p) => p.id !== editId);
+    closeModals();
+    initFilters();
+    render();
+    await persistData(`Silindi: ${target ? target.name : editId}`);
+  }
+
+  function openSettings() {
+    const cfg = getCfg();
+    document.getElementById('ghOwner').value = cfg.owner;
+    document.getElementById('ghRepo').value = cfg.repo;
+    document.getElementById('ghBranch').value = cfg.branch;
+    document.getElementById('ghPath').value = cfg.path;
+    document.getElementById('ghToken').value = cfg.token;
+    document.getElementById('settingsModal').classList.add('open');
+  }
+
+  async function saveSettings() {
+    const cfg = {
+      owner: document.getElementById('ghOwner').value.trim() || 'ercintorun',
+      repo: document.getElementById('ghRepo').value.trim() || 'yemek-rehberi',
+      branch: document.getElementById('ghBranch').value.trim() || 'main',
+      path: document.getElementById('ghPath').value.trim() || 'data.json',
+      token: document.getElementById('ghToken').value.trim()
+    };
+    localStorage.setItem('yr_gh_cfg', JSON.stringify(cfg));
+    fileSha = null;
+    closeModals();
+    await loadData();
+  }
+
+  function exportJson() {
+    const blob = new Blob([JSON.stringify(places, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `yemek-rehberi-yedek-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+  }
+
+  async function importJson(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const text = await file.text();
+    try {
+      const parsed = JSON.parse(text);
+      if (!Array.isArray(parsed)) throw new Error();
+      places = parsed;
+      closeModals();
+      initFilters();
+      render();
+      await persistData('JSON yedeği içe aktarıldı');
+    } catch {
+      alert('Geçersiz JSON dosyası.');
+    }
+  }
+
+  function closeModals() {
+    document.querySelectorAll('.modal-backdrop').forEach((m) => m.classList.remove('open'));
+  }
+
+  loadData();
+</script>
 </body>
 </html>
