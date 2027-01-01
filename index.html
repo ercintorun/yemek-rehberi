@@ -701,3 +701,490 @@
       <div>
         <label>Dosya Yolu</label>
         <input type="text" id="ghPath" placeholder="data.json" />
+      </div>
+    </div>
+    <div>
+      <label>GitHub Personal Access Token (Fine-grained: Contents Read & Write)</label>
+      <input type="password" id="ghToken" placeholder="github_pat_..." />
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="exportJson()">📥 JSON İndir</button>
+      <button class="btn-secondary" onclick="document.getElementById('importFile').click()">📤 JSON Yükle</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJson(event)" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModals()">Kapat</button>
+      <button class="btn-primary" onclick="saveSettings()">Kaydet & Eşitle</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  let places = [];
+  let selectedCity = 'ALL';
+  let statusFilter = 'ALL';
+  let fileSha = null;
+
+  const DEFAULT_CFG = {
+    owner: 'ercintorun',
+    repo: 'yemek-rehberi',
+    branch: 'main',
+    path: 'data.json',
+    token: ''
+  };
+
+  if (localStorage.getItem('yr_theme') === 'light') {
+    document.body.classList.add('light');
+    document.getElementById('themeBtn').textContent = '🌙';
+  }
+
+  function toggleTheme() {
+    const isLight = document.body.classList.toggle('light');
+    localStorage.setItem('yr_theme', isLight ? 'light' : 'dark');
+    document.getElementById('themeBtn').textContent = isLight ? '🌙' : '☀️';
+  }
+
+  function getCfg() {
+    try {
+      return { ...DEFAULT_CFG, ...JSON.parse(localStorage.getItem('yr_gh_cfg') || '{}') };
+    } catch {
+      return { ...DEFAULT_CFG };
+    }
+  }
+
+  function setStatus(text, type = '') {
+    const el = document.getElementById('syncStatus');
+    el.textContent = text;
+    el.className = 'sync-dot ' + type;
+  }
+
+  function utf8ToBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    bytes.forEach((b) => (bin += String.fromCharCode(b)));
+    return btoa(bin);
+  }
+
+  function base64ToUtf8(b64) {
+    const bin = atob(b64.replace(/\s/g, ''));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  function formatCityTitle(str) {
+    if (!str) return '';
+    return str
+      .toLocaleLowerCase('tr')
+      .split(' ')
+      .map((w) => w.charAt(0).toLocaleUpperCase('tr') + w.slice(1))
+      .join(' ');
+  }
+
+  async function loadData() {
+    const cfg = getCfg();
+    const cached = localStorage.getItem('yr_places_cache');
+    if (cached) {
+      try {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed) && parsed.length) {
+          places = parsed;
+          initFilters();
+          render();
+        }
+      } catch {}
+    }
+
+    if (cfg.token) {
+      setStatus('GitHub çekiliyor...', 'saving');
+      try {
+        const url = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.path}?ref=${cfg.branch}&t=${Date.now()}`;
+        const res = await fetch(url, {
+          headers: {
+            Authorization: `Bearer ${cfg.token}`,
+            Accept: 'application/vnd.github+json'
+          }
+        });
+        if (!res.ok) throw new Error('API ' + res.status);
+        const data = await res.json();
+        fileSha = data.sha;
+        places = JSON.parse(base64ToUtf8(data.content));
+        localStorage.setItem('yr_places_cache', JSON.stringify(places));
+        setStatus('GitHub Bağlı', 'ok');
+        initFilters();
+        render();
+        return;
+      } catch {
+        setStatus('GitHub Hatası', 'err');
+      }
+    }
+
+    try {
+      const res = await fetch('./data.json?t=' + Date.now());
+      if (res.ok) {
+        places = await res.json();
+        localStorage.setItem('yr_places_cache', JSON.stringify(places));
+        setStatus(cfg.token ? 'Önbellek' : 'Salt Okunur', '');
+        initFilters();
+        render();
+      }
+    } catch {
+      if (!places.length) setStatus('Veri Yok', 'err');
+    }
+  }
+
+  async function persistData(commitMsg = 'Update data.json') {
+    localStorage.setItem('yr_places_cache', JSON.stringify(places));
+    const cfg = getCfg();
+    if (!cfg.token) {
+      setStatus('Sadece Bu Cihaz', 'saving');
+      return;
+    }
+    setStatus('Kaydediliyor...', 'saving');
+    try {
+      const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.path}`;
+      if (!fileSha) {
+        const check = await fetch(`${apiUrl}?ref=${cfg.branch}`, {
+          headers: { Authorization: `Bearer ${cfg.token}` }
+        });
+        if (check.ok) {
+          const j = await check.json();
+          fileSha = j.sha;
+        }
+      }
+      const body = {
+        message: commitMsg,
+        content: utf8ToBase64(JSON.stringify(places, null, 2)),
+        branch: cfg.branch
+      };
+      if (fileSha) body.sha = fileSha;
+
+      const res = await fetch(apiUrl, {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${cfg.token}`,
+          Accept: 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) throw new Error('PUT ' + res.status);
+      const out = await res.json();
+      fileSha = out.content.sha;
+      setStatus('GitHub Güncellendi ✓', 'ok');
+    } catch (e) {
+      console.error(e);
+      setStatus('Yazma Hatası!', 'err');
+      alert('GitHub kaydı başarısız oldu. Token yetkisini (Contents: Read and write) kontrol edin.');
+    }
+  }
+
+  function initFilters() {
+    const totalDenenecek = places.filter((p) => p.status === 'DENENECEK').length;
+    const totalGidildi = places.filter((p) => p.status === 'GIDILDI').length;
+    document.getElementById('totalBadge').textContent = places.length;
+    document.getElementById('globalStats').textContent = `${totalDenenecek} denenecek • ${totalGidildi} gidildi`;
+
+    const cityCounts = {};
+    places.forEach((p) => {
+      if (p.city) cityCounts[p.city] = (cityCounts[p.city] || 0) + 1;
+    });
+
+    const cities = ['ALL', ...Object.keys(cityCounts)];
+    const pills = document.getElementById('cityPills');
+    pills.innerHTML = cities
+      .map((c) => {
+        const label = c === 'ALL' ? 'Tümü' : formatCityTitle(c);
+        const cnt = c === 'ALL' ? places.length : cityCounts[c];
+        return `<button class="pill ${c === selectedCity ? 'active' : ''}" onclick="selectCity('${c}')">${label} <span>(${cnt})</span></button>`;
+      })
+      .join('');
+
+    updateDistricts();
+  }
+
+  function selectCity(city) {
+    selectedCity = city;
+    initFilters();
+    render();
+  }
+
+  function setStatusFilter(st, btn) {
+    statusFilter = st;
+    document.querySelectorAll('.seg-btn').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    render();
+  }
+
+  function updateDistricts() {
+    const sel = document.getElementById('districtFilter');
+    const prev = sel.value;
+    const subset = selectedCity === 'ALL' ? places : places.filter((p) => p.city === selectedCity);
+    const distCounts = {};
+    subset.forEach((p) => {
+      if (p.district) distCounts[p.district] = (distCounts[p.district] || 0) + 1;
+    });
+    const districts = Object.keys(distCounts).sort((a, b) => a.localeCompare(b, 'tr'));
+
+    sel.innerHTML =
+      `<option value="ALL">Tüm Semtler / İlçeler (${subset.length})</option>` +
+      districts.map((d) => `<option value="${d}">${d} (${distCounts[d]})</option>`).join('');
+
+    if (districts.includes(prev)) sel.value = prev;
+  }
+
+  function parseRating(r) {
+    if (!r) return -1;
+    if (String(r).includes('/10')) return parseFloat(r) / 2;
+    const n = parseFloat(String(r).replace(',', '.'));
+    return isNaN(n) ? -1 : n;
+  }
+
+  function getFiltered() {
+    const q = document.getElementById('searchInput').value.trim().toLocaleLowerCase('tr');
+    const dist = document.getElementById('districtFilter').value;
+    const sortBy = document.getElementById('sortSelect').value;
+
+    let res = places.filter((p) => {
+      if (selectedCity !== 'ALL' && p.city !== selectedCity) return false;
+      if (dist !== 'ALL' && p.district !== dist) return false;
+      if (statusFilter !== 'ALL' && (p.status || '?') !== statusFilter) return false;
+      if (q) {
+        const hay = `${p.name} ${p.city} ${p.district} ${p.note}`.toLocaleLowerCase('tr');
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (sortBy === 'RATING') {
+      res = [...res].sort((a, b) => parseRating(b.rating) - parseRating(a.rating));
+    } else if (sortBy === 'NAME') {
+      res = [...res].sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+    }
+
+    return res;
+  }
+
+  function render() {
+    const list = getFiltered();
+    document.getElementById('countLabel').textContent = `${list.length} mekan listeleniyor`;
+
+    const container = document.getElementById('placeList');
+    if (!list.length) {
+      container.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:48px 16px;">Eşleşen mekan bulunamadı.</div>`;
+      return;
+    }
+
+    container.innerHTML = list
+      .map((p) => {
+        const st = p.status || '?';
+        const stBadge =
+          st === 'GIDILDI' ? '✅ GİDİLDİ' : st === 'DENENECEK' ? '🟠 DENENECEK' : '❓ BELİRSİZ';
+        const stClass =
+          st === 'GIDILDI' ? 'st-GIDILDI' : st === 'DENENECEK' ? 'st-DENENECEK' : 'st-UNKNOWN';
+
+        const toggleText =
+          st === 'GIDILDI' ? '🔄 Denenecek Yap' : '✅ Gidildi Yap';
+
+        const videosHtml = (p.videos || [])
+          .map((v, idx) => {
+            const label = p.videos.length > 1 ? `🎬 Videoyu İzle (${idx + 1})` : '🎬 Videoyu İzle';
+            return `<a class="btn-video" href="${v}" target="_blank" rel="noopener">${label}</a>`;
+          })
+          .join('');
+
+        return `
+        <article class="card">
+          <div>
+            <div class="card-top">
+              <div>
+                <div class="loc-tag">${escapeHtml(p.city)}${p.district ? ' • ' + escapeHtml(p.district) : ''}</div>
+                <h3 class="place-title">${escapeHtml(p.name)}</h3>
+              </div>
+              <div class="card-badges">
+                <span class="status-pill ${stClass}">${stBadge}</span>
+                ${p.rating ? `<span class="rating-pill">⭐ ${escapeHtml(p.rating)}</span>` : ''}
+              </div>
+            </div>
+
+            ${p.note ? `<div class="note-box" style="margin-top:12px;"><span>🍴</span><span>${escapeHtml(p.note)}</span></div>` : ''}
+          </div>
+
+          <div>
+            <div class="cta-row" style="margin-bottom:12px;">
+              ${p.mapUrl ? `<a class="btn-map" href="${p.mapUrl}" target="_blank" rel="noopener">📍 Haritada Aç</a>` : ''}
+              ${videosHtml}
+            </div>
+
+            <div class="card-footer">
+              <button class="footer-action" onclick="toggleStatus('${p.id}')">${toggleText}</button>
+              <button class="footer-action" onclick="openPlaceModal('${p.id}')">✏️ Düzenle</button>
+            </div>
+          </div>
+        </article>`;
+      })
+      .join('');
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  async function toggleStatus(id) {
+    const item = places.find((p) => p.id === id);
+    if (!item) return;
+    item.status = item.status === 'GIDILDI' ? 'DENENECEK' : 'GIDILDI';
+    initFilters();
+    render();
+    await persistData(`Durum güncellendi: ${item.name}`);
+  }
+
+  function pickRandom() {
+    const list = getFiltered();
+    if (!list.length) return alert('Bu filtrede mekan yok.');
+    const pick = list[Math.floor(Math.random() * list.length)];
+    alert(`🎲 Bugün Ne Yesem?\n\n${pick.name}\n📍 ${pick.city}${pick.district ? ' • ' + pick.district : ''}${pick.note ? '\n🍴 ' + pick.note : ''}`);
+  }
+
+  function openPlaceModal(id = '') {
+    const modal = document.getElementById('placeModal');
+    const delBtn = document.getElementById('deleteBtn');
+    if (id) {
+      const p = places.find((x) => x.id === id);
+      document.getElementById('modalTitle').textContent = 'Mekanı Düzenle';
+      document.getElementById('editId').value = p.id;
+      document.getElementById('fName').value = p.name || '';
+      document.getElementById('fCity').value = p.city || '';
+      document.getElementById('fDistrict').value = p.district || '';
+      document.getElementById('fRating').value = p.rating || '';
+      document.getElementById('fStatus').value = p.status || 'DENENECEK';
+      document.getElementById('fNote').value = p.note || '';
+      document.getElementById('fMapUrl').value = p.mapUrl || '';
+      document.getElementById('fVideos').value = (p.videos || []).join('\n');
+      delBtn.style.display = 'block';
+    } else {
+      document.getElementById('modalTitle').textContent = 'Yeni Mekan Ekle';
+      document.getElementById('editId').value = '';
+      document.getElementById('fName').value = '';
+      document.getElementById('fCity').value = selectedCity !== 'ALL' ? selectedCity : 'İSTANBUL';
+      document.getElementById('fDistrict').value = '';
+      document.getElementById('fRating').value = '';
+      document.getElementById('fStatus').value = 'DENENECEK';
+      document.getElementById('fNote').value = '';
+      document.getElementById('fMapUrl').value = '';
+      document.getElementById('fVideos').value = '';
+      delBtn.style.display = 'none';
+    }
+    modal.classList.add('open');
+  }
+
+  async function savePlace() {
+    const name = document.getElementById('fName').value.trim();
+    const city = document.getElementById('fCity').value.trim().toLocaleUpperCase('tr');
+    if (!name || !city) return alert('Mekan adı ve şehir zorunludur.');
+
+    const payload = {
+      name,
+      city,
+      district: document.getElementById('fDistrict').value.trim(),
+      rating: document.getElementById('fRating').value.trim(),
+      status: document.getElementById('fStatus').value,
+      note: document.getElementById('fNote').value.trim(),
+      mapUrl: document.getElementById('fMapUrl').value.trim(),
+      videos: document
+        .getElementById('fVideos')
+        .value.split('\n')
+        .map((s) => s.trim())
+        .filter(Boolean)
+    };
+
+    const editId = document.getElementById('editId').value;
+    if (editId) {
+      const idx = places.findIndex((p) => p.id === editId);
+      if (idx > -1) places[idx] = { ...places[idx], ...payload };
+    } else {
+      places.unshift({ id: 'custom-' + Date.now(), ...payload });
+    }
+
+    closeModals();
+    initFilters();
+    render();
+    await persistData(editId ? `Düzenlendi: ${name}` : `Eklendi: ${name}`);
+  }
+
+  async function deletePlace() {
+    const editId = document.getElementById('editId').value;
+    if (!editId || !confirm('Bu mekanı silmek istediğinize emin misiniz?')) return;
+    const target = places.find((p) => p.id === editId);
+    places = places.filter((p) => p.id !== editId);
+    closeModals();
+    initFilters();
+    render();
+    await persistData(`Silindi: ${target ? target.name : editId}`);
+  }
+
+  function openSettings() {
+    const cfg = getCfg();
+    document.getElementById('ghOwner').value = cfg.owner;
+    document.getElementById('ghRepo').value = cfg.repo;
+    document.getElementById('ghBranch').value = cfg.branch;
+    document.getElementById('ghPath').value = cfg.path;
+    document.getElementById('ghToken').value = cfg.token;
+    document.getElementById('settingsModal').classList.add('open');
+  }
+
+  async function saveSettings() {
+    const cfg = {
+      owner: document.getElementById('ghOwner').value.trim() || 'ercintorun',
+      repo: document.getElementById('ghRepo').value.trim() || 'yemek-rehberi',
+      branch: document.getElementById('ghBranch').value.trim() || 'main',
+      path: document.getElementById('ghPath').value.trim() || 'data.json',
+      token: document.getElementById('ghToken').value.trim()
+    };
+    localStorage.setItem('yr_gh_cfg', JSON.stringify(cfg));
+    fileSha = null;
+    closeModals();
+    await loadData();
+  }
+
+  function exportJson() {
+    const blob = new Blob([JSON.stringify(places, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `yemek-rehberi-yedek-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+  }
+
+  async function importJson(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const text = await file.text();
+    try {
+      const parsed = JSON.parse(text);
+      if (!Array.isArray(parsed)) throw new Error();
+      places = parsed;
+      closeModals();
+      initFilters();
+      render();
+      await persistData('JSON yedeği içe aktarıldı');
+    } catch {
+      alert('Geçersiz JSON dosyası.');
+    }
+  }
+
+  function closeModals() {
+    document.querySelectorAll('.modal-backdrop').forEach((m) => m.classList.remove('open'));
+  }
+
+  loadData();
+</script>
+</body>
+</html>
