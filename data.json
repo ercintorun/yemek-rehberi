@@ -1,0 +1,840 @@
+[
+  {
+    "id": "custom-1798807469953",
+    "name": "Fauna",
+    "city": "İSTANBUL",
+    "district": "Ataşehir",
+    "rating": "4.3",
+    "status": "GIDILDI",
+    "note": "rezervasyon, pahalı-kaliteli",
+    "mapUrl": "https://maps.app.goo.gl/NZbA3LSpjx3p2BDV6",
+    "videos": []
+  },
+  {
+    "id": "custom-1798807362512",
+    "name": "Çorbacı GADA",
+    "city": "İSTANBUL",
+    "district": "Pendik",
+    "rating": "4.0",
+    "status": "DENENECEK",
+    "note": "",
+    "mapUrl": "https://maps.app.goo.gl/WjCYCeK2d54f7bLFAd",
+    "videos": []
+  },
+  {
+    "id": "custom-1798807286796",
+    "name": "The Service",
+    "city": "İSTANBUL",
+    "district": "Erenköy & Suadiye",
+    "rating": "5.0",
+    "status": "DENENECEK",
+    "note": "Yeni yer, Murat önerdi.",
+    "mapUrl": "https://maps.app.goo.gl/4SRbQMwPTnWdiu266",
+    "videos": []
+  },
+  {
+    "id": "ist-1",
+    "city": "İSTANBUL",
+    "district": "Bostancı",
+    "name": "Yalı Kavurmacısı",
+    "rating": "4.9",
+    "status": "GIDILDI",
+    "note": "",
+    "mapUrl": "https://maps.app.goo.gl/J4cp8EvJg3tTjw56A",
+    "videos": []
+  },
+  {
+    "id": "ist-2",
+    "city": "İSTANBUL",
+    "district": "Göztepe",
+    "name": "Pov Burger",
+    "rating": "4.6",
+    "status": "GIDILDI",
+    "note": "",
+    "mapUrl": "https://maps.app.goo.gl/XXDVpBo6h7tjDbty8",
+    "videos": []
+  },
+  {
+    "id": "ist-3",
+    "city": "İSTANBUL",
+    "district": "Ataşehir",
+    "name": "Antephan",
+    "rating": "4.8",
+    "status": "GIDILDI",
+    "note": "fıstıkzade, çikolatalı muska",
+    "mapUrl": "https://maps.app.goo.gl/6pNWPVSccmsemCxv6",
+    "videos": [
+      "https://youtube.com/shorts/HzCPqyTxbEE?is=92Ad_AT8nuoDJttW"
+    ]
+  },
+  {
+    "id": "ist-4",
+    "city": "İSTANBUL",
+    "district": "Erenköy & Suadiye",
+    "name": "Smahies",
+    "rating": "4.7",
+    "status": "GIDILDI",
+    "note": "Onion Kiss burger çok iyi",
+    "mapUrl": "https://maps.app.goo.gl/4ojjdQSa4QHm8Tvq8",
+    "videos": []
+  },
+  {
+    "id": "ist-5",
+    "city": "İSTANBUL",
+    "district": "Erenköy & Suadiye",
+    "name": "Enva-i Sokak Lezzetleri",
+    "rating": "4.4",
+    "status": "GIDILDI",
+    "note": "",
+    "mapUrl": "https://maps.app.goo.gl/qGevLWnyBmeo9CAg7",
+    "videos": []
+  },
+  {
+    "id": "ist-6",
+    "city": "İSTANBUL",
+    "district": "Erenköy & Suadiye",
+    "name": "Loupiz",
+    "rating": "4.4",
+    "status": "DENENECEK",
+    "note": "",
+    "mapUrl": "https://maps.app.goo.gl/fbaQA3b8nEY7oXze7",
+    "videos": [
+      "https://youtube.com/shorts/t8d4pt0Uia4?si=xGe57EQTJJyXYrQ8"
+    ]
+  },
+  {
+    "id": "ist-7",
+    "city": "İSTANBUL",
+    "district": "Erenköy & Suadiye",
+    "name": "Konyalılar Etli Ekmek",
+    "rating": "4.2",
+    "status": "GIDILDI",
+    "note": "",
+    "mapUrl": "https://maps.app.goo.gl/a219y9JvcfmeNLwt5?g_st=aw",
+    "videos": []
+  },
+  {
+    "id": "ist-8",
+    "city": "İSTANBUL",
+    "district": "Kadıköy",
+    "name": "Nohut Falafel & Humus",
+    "rating": "4.6",
+    "status": "DENENECEK",
+    "note": "",
+    "mapUrl": "https://maps.app.goo.gl/efYNe5n2QdV7wmaE6",
+    "videos": []
+  },
+  {
+    "id": "ist-9",
+    "city": "İSTANBUL",
+    "district": "Kadıköy",
+    "name": "Muotto Street Food",
+    "rating": "4.7",
+    "status": "DENENECEK",
+    "note": "",
+    "mapUrl": "https://maps.app.goo.gl/uaGrcEcCt42Uht5y6",
+    "videos": []
+  },
+  {
+    "id": "ist-10",
+    "city": "İSTANBUL",
+    "district": "Kadıköy",
+    "name": "Çinili Taş Fırın",
+    "rating": "4.4",
+    "status": "DENENECEK",
+    "note": "Lahmacun",
+    "mapUrl": "https://maps.app.goo.gl/dPUwRhgo3YrQs1E96",
+    "videos": []
+  },
+  {
+    "id": "ist-11",
+    "city": "İSTANBUL",
+    "district": "Kadıköy",
+    "name": "Basta Street Food",
+    "rating": "4.2",
+    "status": "DENENECEK",
+    "note": "kuzu burger (patlican mayonezli)",
+    "mapUrl": "https://maps.google.com/?cid=11747268704461574623&entry=gps",
+    "videos": [
+      "https://youtube.com/shorts/JYno-SuVY88?is=0Vy-XV4HXDWaLm9y"
+    ]
+  },
+  {
+    "id": "ist-12",
+    "city": "İSTANBUL",
+    "district": "Kadıköy",
+    "name": "Pizza Krema",
+    "rating": "4.8",
+    "status": "GIDILDI",
+    "note": "",
+    "mapUrl": "https://maps.app.goo.gl/QHuJr1a5ZeUVSFVA6",
+    "videos": []
+  },
+  {
+    "id": "ist-13",
+    "city": "İSTANBUL",
+    "district": "Kadıköy",
+    "name": "Deli Napolitan Pizza",
+    "rating": "4.5",
+    "status": "DENENECEK",
+    "note": "",
+    "mapUrl": "https://maps.app.goo.gl/88sKngXvGG3Jpvzf7",
+    "videos": [
+      "https://youtube.com/shorts/M0tInLq8cBo?is=Uo9uO7TwlKWBBNEF"
+    ]
+  },
+  {
+    "id": "ist-14",
+    "city": "İSTANBUL",
+    "district": "Kadıköy",
+    "name": "Eywa Sebastian",
+    "rating": "4.7",
+    "status": "DENENECEK",
+    "note": "",
+    "mapUrl": "https://maps.app.goo.gl/1tz7MvByGmovyhgj7",
+    "videos": []
+  },
+  {
+    "id": "ist-15",
+    "city": "İSTANBUL",
+    "district": "Kadıköy",
+    "name": "Happy Croissants",
+    "rating": "4.4",
+    "status": "DENENECEK",
+    "note": "porsiyon büyük, tatlı da tuzluda var. Marshmallowu sıcak çikolata Deniz sever. Bol Çikolatalı pankek",
+    "mapUrl": "https://maps.app.goo.gl/JRa1dGZDTa77sAPU8",
+    "videos": [
+      "https://youtube.com/shorts/kv4FUeMp1sQ?is=aJlA82ghdpJmWgU-"
+    ]
+  },
+  {
+    "id": "ist-16",
+    "city": "İSTANBUL",
+    "district": "Moda",
+    "name": "GG Pizza",
+    "rating": "4.9",
+    "status": "DENENECEK",
+    "note": "",
+    "mapUrl": "https://maps.app.goo.gl/b1aaFHvoJWGeLDs67",
+    "videos": []
+  },
+  {
+    "id": "ist-17",
+    "city": "İSTANBUL",
+    "district": "Moda",
+    "name": "Bubada Sandviç",
+    "rating": "4.6",
+    "status": "DENENECEK",
+    "note": "",
+    "mapUrl": "https://maps.app.goo.gl/ccr6aR9GviswCWqv5",
+    "videos": [
+      "https://youtube.com/shorts/DVkpU8Qxozs?is=F_3OVMvJ0D4w8fX9"
+    ]
+  },
+  {
+    "id": "ist-18",
+    "city": "İSTANBUL",
+    "district": "Moda",
+    "name": "Asuman Çikolata",
+    "rating": "4.1",
+    "status": "GIDILDI",
+    "note": "",
+    "mapUrl": "https://maps.app.goo.gl/boyqPJXqhvqqJksKA",
+    "videos": []
+  },
+  {
+    "id": "ist-19",
+    "city": "İSTANBUL",
+    "district": "Moda",
+    "name": "Sur La Route",
+    "rating": "4.8",
+    "status": "GIDILDI",
+    "note": "Çok küçük bir yer",
+    "mapUrl": "https://maps.app.goo.gl/7sVFWxXNnQ2txqoGA",
+    "videos": [
+      "https://www.instagram.com/reel/DfH5_ppN3d5/?cplk=bGluYWo4bmF5Z2xj",
+      "https://youtube.com/shorts/zA4FNMJQbEw?is=a33qqdo6JgG03UX-"
+    ]
+  },
+  {
+    "id": "ist-20",
+    "city": "İSTANBUL",
+    "district": "Moda",
+    "name": "Tarantella Pizza",
+    "rating": "4.7",
+    "status": "DENENECEK",
+    "note": "",
+    "mapUrl": "https://maps.app.goo.gl/F4aRpUjgpQ2s2HGz8",
+    "videos": [
+      "https://www.instagram.com/reel/DZnfx8BIrll/?igsh=MWhwcHp5bHNuM3E5cA=="
+    ]
+  },
+  {
+    "id": "ist-21",
+    "city": "İSTANBUL",
+    "district": "Moda",
+    "name": "Feline Magnolia",
+    "rating": "4.5",
+    "status": "DENENECEK",
+    "note": "Ufak bir yer sandalye sayısı az.",
+    "mapUrl": "https://maps.app.goo.gl/T7U4UQJf2N44Mug96",
+    "videos": []
+  },
+  {
+    "id": "ist-22",
+    "city": "İSTANBUL",
+    "district": "Yeldeğirmeni - Ayrılıkçeşmesi",
+    "name": "GG PİZZA",
+    "rating": "4.9",
+    "status": "DENENECEK",
+    "note": "",
+    "mapUrl": "https://maps.app.goo.gl/AJKGhR2A1q1vFdYU8",
+    "videos": []
+  },
+  {
+    "id": "ist-23",
+    "city": "İSTANBUL",
+    "district": "Yeldeğirmeni - Ayrılıkçeşmesi",
+    "name": "Niller patisserie",
+    "rating": "",
+    "status": "DENENECEK",
+    "note": "yeni yer denenebilir",
+    "mapUrl": "https://maps.app.goo.gl/omu6i7tmzbu3L27AA",
+    "videos": []
+  },
+  {
+    "id": "ist-24",
+    "city": "İSTANBUL",
+    "district": "Üsküdar",
+    "name": "Bigola Pizza",
+    "rating": "4.7",
+    "status": "DENENECEK",
+    "note": "",
+    "mapUrl": "https://maps.app.goo.gl/3rcoo2DL9vWqXaR37",
+    "videos": [
+      "https://youtube.com/shorts/Uayd6uQckZs?is=mCOfsBmE9LDzrqEz"
+    ]
+  },
+  {
+    "id": "ist-25",
+    "city": "İSTANBUL",
+    "district": "Beşiktaş",
+    "name": "Fre's Burger",
+    "rating": "4.8",
+    "status": "DENENECEK",
+    "note": "yaban Mersin soslu burger",
+    "mapUrl": "https://maps.app.goo.gl/Q66bvZHtpX2SYRvM7",
+    "videos": [
+      "https://youtube.com/shorts/jchq1y-IekA?is=5_iXDN1BIvdM3xkN"
+    ]
+  },
+  {
+    "id": "ist-26",
+    "city": "İSTANBUL",
+    "district": "Beşiktaş",
+    "name": "Beyefendi Burger",
+    "rating": "4.8",
+    "status": "DENENECEK",
+    "note": "",
+    "mapUrl": "https://maps.app.goo.gl/ATsX8rwCJ1EDTKNs7",
+    "videos": [
+      "https://youtube.com/shorts/y9MJO4HJKFI?is=rsdb9RFIShlS6o06"
+    ]
+  },
+  {
+    "id": "ist-27",
+    "city": "İSTANBUL",
+    "district": "Beşiktaş",
+    "name": "Kaizen Ramen",
+    "rating": "4.7",
+    "status": "GIDILDI",
+    "note": "",
+    "mapUrl": "https://maps.app.goo.gl/mNRmV9Jmo3yM7tLx8",
+    "videos": []
+  },
+  {
+    "id": "ist-28",
+    "city": "İSTANBUL",
+    "district": "Beşiktaş",
+    "name": "Pizza Krema (Beşiktaş)",
+    "rating": "4.6",
+    "status": "GIDILDI",
+    "note": "",
+    "mapUrl": "https://maps.app.goo.gl/fvJ2u4RFdNVsvPXs5",
+    "videos": [
+      "https://www.instagram.com/reel/C2AXjyMiiFc/?igsh=MWNzdHBqN3RhOWZlMw=="
+    ]
+  },
+  {
+    "id": "ist-29",
+    "city": "İSTANBUL",
+    "district": "Beşiktaş",
+    "name": "Arca Burger",
+    "rating": "4.4",
+    "status": "DENENECEK",
+    "note": "",
+    "mapUrl": "https://maps.app.goo.gl/2ibYagwSiT8qqsMr5",
+    "videos": [
+      "https://youtube.com/shorts/mf-zzsAvR8c?si=q1eKvemdmLnszyJQ"
+    ]
+  },
+  {
+    "id": "ist-30",
+    "city": "İSTANBUL",
+    "district": "Beşiktaş",
+    "name": "Really Fried Chicken",
+    "rating": "4.4",
+    "status": "?",
+    "note": "",
+    "mapUrl": "https://maps.app.goo.gl/nuzQArqDqYeCneoz9",
+    "videos": []
+  },
+  {
+    "id": "ist-31",
+    "city": "İSTANBUL",
+    "district": "Beyoğlu (Karaköy / Asmalımescit / Taksim)",
+    "name": "PIM Bakery — Karaköy",
+    "rating": "4.2",
+    "status": "GIDILDI",
+    "note": "",
+    "mapUrl": "https://maps.app.goo.gl/unKPLM4ZtftvjWRb6",
+    "videos": [
+      "https://www.instagram.com/reel/C6a81TGrLTp/?igsh=ZGZlbjlsbHljdHA0"
+    ]
+  },
+  {
+    "id": "ist-32",
+    "city": "İSTANBUL",
+    "district": "Beyoğlu (Karaköy / Asmalımescit / Taksim)",
+    "name": "Taproom — Bira, Asmalımescit",
+    "rating": "4.6",
+    "status": "GIDILDI",
+    "note": "Bira",
+    "mapUrl": "https://maps.app.goo.gl/aixG2kt3uCu6bojTA",
+    "videos": []
+  },
+  {
+    "id": "ist-33",
+    "city": "İSTANBUL",
+    "district": "Beyoğlu (Karaköy / Asmalımescit / Taksim)",
+    "name": "Bordel — Sosisli, Asmalımescit",
+    "rating": "4.3",
+    "status": "GIDILDI",
+    "note": "Sosisli",
+    "mapUrl": "https://maps.app.goo.gl/59Chd7PhKVjAQU6o8",
+    "videos": [
+      "https://youtube.com/shorts/sBRrTWZbiDQ?si=PERZu7tXBsCFkeUY"
+    ]
+  },
+  {
+    "id": "ist-34",
+    "city": "İSTANBUL",
+    "district": "Beyoğlu (Karaköy / Asmalımescit / Taksim)",
+    "name": "Köfteci Hüseyin — Taksim",
+    "rating": "4.6",
+    "status": "GIDILDI",
+    "note": "",
+    "mapUrl": "https://maps.app.goo.gl/yo5hnNhXonNq1n9RA",
+    "videos": []
+  },
+  {
+    "id": "ist-35",
+    "city": "İSTANBUL",
+    "district": "Fatih",
+    "name": "Karadeniz Pide Salonu — Sezai Usta",
+    "rating": "4.7",
+    "status": "GIDILDI",
+    "note": "",
+    "mapUrl": "https://maps.app.goo.gl/jcjwvmGxd8q8f7GS7",
+    "videos": []
+  },
+  {
+    "id": "ist-36",
+    "city": "İSTANBUL",
+    "district": "Fatih",
+    "name": "Tarihi Kapalı Çarşı Dayday Pastanesi",
+    "rating": "4.6",
+    "status": "GIDILDI",
+    "note": "Elmalı kurabiye",
+    "mapUrl": "https://maps.app.goo.gl/M4NsKJhiZQy9JAt8A",
+    "videos": []
+  },
+  {
+    "id": "ist-37",
+    "city": "İSTANBUL",
+    "district": "Fatih",
+    "name": "Vefa Bozacısı",
+    "rating": "4.5",
+    "status": "GIDILDI",
+    "note": "",
+    "mapUrl": "https://maps.app.goo.gl/fNrguany2xAEBqcT9",
+    "videos": []
+  },
+  {
+    "id": "ist-38",
+    "city": "İSTANBUL",
+    "district": "Fatih",
+    "name": "Tarihi Odabaşı Çiğbörekçisi",
+    "rating": "",
+    "status": "DENENECEK",
+    "note": "",
+    "mapUrl": "https://maps.app.goo.gl/B6z4g5zZqdVD483FA",
+    "videos": []
+  },
+  {
+    "id": "ist-39",
+    "city": "İSTANBUL",
+    "district": "Şişli / Bakırköy",
+    "name": "Eslem Söğüş — Pangaltı / Kurtuluş / Bakırköy",
+    "rating": "4.7",
+    "status": "GIDILDI",
+    "note": "",
+    "mapUrl": "https://maps.app.goo.gl/YFxaBCyDUBdmZtsB8",
+    "videos": []
+  },
+  {
+    "id": "ist-40",
+    "city": "İSTANBUL",
+    "district": "Beylikdüzü (Beykent)",
+    "name": "Sanayi Sitesi Trabzon Fırını",
+    "rating": "4.5",
+    "status": "GIDILDI",
+    "note": "Vedat Milor önerisi",
+    "mapUrl": "https://maps.app.goo.gl/tmvPgTDjeHY29BKy5",
+    "videos": []
+  },
+  {
+    "id": "ist-41",
+    "city": "İSTANBUL",
+    "district": "Beylikdüzü (Beykent)",
+    "name": "Mathilda Profiteroles",
+    "rating": "4.5",
+    "status": "GIDILDI",
+    "note": "profitorel, tiramisu",
+    "mapUrl": "https://maps.app.goo.gl/Z5nivP8ssaeAKmmD9",
+    "videos": [
+      "https://youtube.com/shorts/qjQO5yFh5ko?is=ezqdHNcRLzf0aRHA"
+    ]
+  },
+  {
+    "id": "ist-42",
+    "city": "İSTANBUL",
+    "district": "Pendik",
+    "name": "GaziBurma",
+    "rating": "4.4",
+    "status": "GIDILDI",
+    "note": "Burma Kadayıf",
+    "mapUrl": "https://maps.app.goo.gl/75U9FmUDWutvkfPCA",
+    "videos": []
+  },
+  {
+    "id": "ist-43",
+    "city": "İSTANBUL",
+    "district": "Ümraniye",
+    "name": "Hacı Bekir Künç Baklava & Pasta",
+    "rating": "4.2",
+    "status": "GIDILDI",
+    "note": "Baklava",
+    "mapUrl": "https://maps.app.goo.gl/6hD7mETXmWPxm13F7",
+    "videos": []
+  },
+  {
+    "id": "dnz-1",
+    "city": "DENİZLİ",
+    "district": "Genel",
+    "name": "Kebapçı Hüsamettin usta",
+    "rating": "13/10",
+    "status": "DENENECEK",
+    "note": "Kaburga, et, ciğer",
+    "mapUrl": "https://maps.app.goo.gl/EeETkDXFsFQxWgsaA",
+    "videos": [
+      "https://youtube.com/shorts/AqMEVi4Hiwg?is=OpPnNu1GwO2-8G_o"
+    ]
+  },
+  {
+    "id": "dnz-2",
+    "city": "DENİZLİ",
+    "district": "Genel",
+    "name": "Hacı Şerif",
+    "rating": "9.5/10",
+    "status": "DENENECEK",
+    "note": "Dondurmali irmik helvası , Antep fistikli",
+    "mapUrl": "https://maps.app.goo.gl/daTnTDQZziy2DtTCA",
+    "videos": [
+      "https://youtube.com/shorts/AqMEVi4Hiwg?is=OpPnNu1GwO2-8G_o"
+    ]
+  },
+  {
+    "id": "izm-1",
+    "city": "İZMİR",
+    "district": "Buca",
+    "name": "Sadece Kuzu Döner",
+    "rating": "4.6",
+    "status": "DENENECEK",
+    "note": "",
+    "mapUrl": "https://maps.app.goo.gl/EdQ2Zfynw7skF3R8A",
+    "videos": [
+      "https://youtube.com/shorts/d5APT6qLS9I?si=WkJRBPtoLETlQmKv"
+    ]
+  },
+  {
+    "id": "ank-1",
+    "city": "ANKARA",
+    "district": "Söğütözü",
+    "name": "Afitap Meyhane",
+    "rating": "4.2",
+    "status": "GIDILDI",
+    "note": "",
+    "mapUrl": "https://maps.app.goo.gl/HdfPn4XtLLxVM35Z9",
+    "videos": []
+  },
+  {
+    "id": "ank-2",
+    "city": "ANKARA",
+    "district": "Söğütözü",
+    "name": "İşler Baklava",
+    "rating": "4.4",
+    "status": "GIDILDI",
+    "note": "Çok temiz",
+    "mapUrl": "https://maps.app.goo.gl/1EBRYpFjFy8w5dnx8",
+    "videos": [
+      "https://youtube.com/@islerbaklava?si=o78taPNqtwvz6lE5"
+    ]
+  },
+  {
+    "id": "brs-1",
+    "city": "BURSA",
+    "district": "Yıldırım",
+    "name": "Seyyar Kokoreççi — Heykel BKM Kitapçılık önü",
+    "rating": "",
+    "status": "DENENECEK",
+    "note": "",
+    "mapUrl": "https://www.google.com/maps/search/?api=1&query=BKM+Kitap+Heykel+Bursa",
+    "videos": [
+      "https://youtube.com/shorts/dSErVK5QZp0?si=o1Cn2XZf1oO24fZ8"
+    ]
+  },
+  {
+    "id": "brs-2",
+    "city": "BURSA",
+    "district": "Genel",
+    "name": "Uzan Et",
+    "rating": "",
+    "status": "DENENECEK",
+    "note": "Sadece lokum ye",
+    "mapUrl": "https://www.google.com/maps/search/?api=1&query=Uzan+Et+Bursa",
+    "videos": [
+      "https://youtube.com/shorts/t7gMOWcMlMY?si=LPKGUXoUAXPQsvOY"
+    ]
+  },
+  {
+    "id": "blk-1",
+    "city": "BALIKESİR",
+    "district": "Genel",
+    "name": "Kanaat Lokantası",
+    "rating": "",
+    "status": "DENENECEK",
+    "note": "Pideli paça",
+    "mapUrl": "https://www.google.com/maps/search/?api=1&query=Kanaat+Lokantasi+Balikesir",
+    "videos": []
+  },
+  {
+    "id": "blk-2",
+    "city": "BALIKESİR",
+    "district": "Genel",
+    "name": "Sargın",
+    "rating": "",
+    "status": "DENENECEK",
+    "note": "Höşmerim",
+    "mapUrl": "https://www.google.com/maps/search/?api=1&query=Sargin+Hosmerim+Balikesir",
+    "videos": []
+  },
+  {
+    "id": "blk-3",
+    "city": "BALIKESİR",
+    "district": "Genel",
+    "name": "Tostçu Ramis",
+    "rating": "",
+    "status": "DENENECEK",
+    "note": "",
+    "mapUrl": "https://www.google.com/maps/search/?api=1&query=Tostcu+Ramis+Balikesir",
+    "videos": []
+  },
+  {
+    "id": "blk-4",
+    "city": "BALIKESİR",
+    "district": "Genel",
+    "name": "Aslanboğa Kokoreç",
+    "rating": "",
+    "status": "DENENECEK",
+    "note": "",
+    "mapUrl": "https://www.google.com/maps/search/?api=1&query=Aslanboga+Kokorec+Balikesir",
+    "videos": []
+  },
+  {
+    "id": "blk-5",
+    "city": "BALIKESİR",
+    "district": "Genel",
+    "name": "Baysal Lahmacun & Limonatacı Dayı",
+    "rating": "",
+    "status": "DENENECEK",
+    "note": "",
+    "mapUrl": "https://www.google.com/maps/search/?api=1&query=Baysal+Lahmacun+Balikesir",
+    "videos": [
+      "https://www.instagram.com/reel/DYhAjauM8ng/?igsh=OHRsc3BiaTBlZHA="
+    ]
+  },
+  {
+    "id": "cnk-1",
+    "city": "ÇANAKKALE",
+    "district": "Genel",
+    "name": "Soon Pizza",
+    "rating": "",
+    "status": "DENENECEK",
+    "note": "",
+    "mapUrl": "https://maps.app.goo.gl/3BGBxWfb5kkfov348",
+    "videos": [
+      "https://youtube.com/shorts/4OLRcjSJSiY?si=xxbPebL8rEzkB3ih"
+    ]
+  },
+  {
+    "id": "ayd-1",
+    "city": "AYDIN",
+    "district": "Söke",
+    "name": "Arzun 2 Pide ve Lahmacun",
+    "rating": "",
+    "status": "DENENECEK",
+    "note": "",
+    "mapUrl": "https://www.google.com/maps/search/?api=1&query=Arzun+2+Pide+Lahmacun+Soke+Aydin",
+    "videos": []
+  },
+  {
+    "id": "adn-1",
+    "city": "ADANA",
+    "district": "Genel",
+    "name": "Kaya Kebap",
+    "rating": "",
+    "status": "DENENECEK",
+    "note": "",
+    "mapUrl": "https://www.google.com/maps/search/?api=1&query=Kaya+Kebap+Adana",
+    "videos": []
+  },
+  {
+    "id": "adn-2",
+    "city": "ADANA",
+    "district": "Genel",
+    "name": "Kifidis — Büyüksaat",
+    "rating": "",
+    "status": "DENENECEK",
+    "note": "",
+    "mapUrl": "https://www.google.com/maps/search/?api=1&query=Kifidis+Buyuksaat+Adana",
+    "videos": [
+      "https://www.instagram.com/reel/Dge5HP1oc4n/?lqvp=MWl0bXdwN3pyNDU1aA=="
+    ]
+  },
+  {
+    "id": "mrs-1",
+    "city": "MERSİN",
+    "district": "Tarsus",
+    "name": "Sütlaç & Kazandibi",
+    "rating": "",
+    "status": "?",
+    "note": "",
+    "mapUrl": "https://www.google.com/maps/search/?api=1&query=Sutlac+Kazandibi+Tarsus+Mersin",
+    "videos": [
+      "https://www.instagram.com/reel/C11dZCltjby/?igsh=MW4zZ3hrNTE1cTcxYw=="
+    ]
+  },
+  {
+    "id": "mrs-2",
+    "city": "MERSİN",
+    "district": "Tarsus",
+    "name": "Akın Humus",
+    "rating": "",
+    "status": "DENENECEK",
+    "note": "",
+    "mapUrl": "https://www.google.com/maps/search/?api=1&query=Akin+Humus+Tarsus+Mersin",
+    "videos": []
+  },
+  {
+    "id": "mrs-3",
+    "city": "MERSİN",
+    "district": "Tarsus",
+    "name": "Tarsuslu [?] Usta",
+    "rating": "",
+    "status": "?",
+    "note": "",
+    "mapUrl": "https://www.google.com/maps/search/?api=1&query=Tarsus+Mersin",
+    "videos": []
+  },
+  {
+    "id": "mrs-4",
+    "city": "MERSİN",
+    "district": "Tarsus",
+    "name": "Kerebiççi Oğuz",
+    "rating": "",
+    "status": "DENENECEK",
+    "note": "",
+    "mapUrl": "https://www.google.com/maps/search/?api=1&query=Kerebicci+Oguz+Tarsus+Mersin",
+    "videos": []
+  },
+  {
+    "id": "mrs-5",
+    "city": "MERSİN",
+    "district": "Tarsus",
+    "name": "Borsa Tantuni",
+    "rating": "",
+    "status": "DENENECEK",
+    "note": "",
+    "mapUrl": "https://www.google.com/maps/search/?api=1&query=Borsa+Tantuni+Tarsus+Mersin",
+    "videos": []
+  },
+  {
+    "id": "mrs-6",
+    "city": "MERSİN",
+    "district": "Tarsus",
+    "name": "Dondurmacı Halil",
+    "rating": "",
+    "status": "DENENECEK",
+    "note": "Tahinli ekmek",
+    "mapUrl": "https://www.google.com/maps/search/?api=1&query=Dondurmaci+Halil+Tarsus+Mersin",
+    "videos": []
+  },
+  {
+    "id": "hty-1",
+    "city": "HATAY",
+    "district": "İskenderun",
+    "name": "Sütlü Kavurma",
+    "rating": "",
+    "status": "?",
+    "note": "",
+    "mapUrl": "https://www.google.com/maps/search/?api=1&query=Sutlu+Kavurma+Iskenderun+Hatay",
+    "videos": [
+      "https://youtube.com/shorts/nBuwOCLKKKo?si=mzHtNs8d7s7iZvgp"
+    ]
+  },
+  {
+    "id": "kls-1",
+    "city": "KİLİS",
+    "district": "Genel",
+    "name": "Dergah Unlu Mamülleri",
+    "rating": "",
+    "status": "DENENECEK",
+    "note": "Kerebiç",
+    "mapUrl": "https://www.google.com/maps/search/?api=1&query=Dergah+Unlu+Mamulleri+Kilis",
+    "videos": [
+      "https://youtube.com/shorts/OuSdYicvQ2k?si=j-Kf48GroKxort4J"
+    ]
+  },
+  {
+    "id": "byb-1",
+    "city": "BAYBURT",
+    "district": "Genel",
+    "name": "Zafer Lokantası",
+    "rating": "",
+    "status": "DENENECEK",
+    "note": "Döner",
+    "mapUrl": "https://www.google.com/maps/search/?api=1&query=Zafer+Lokantasi+Bayburt",
+    "videos": []
+  }
+]
