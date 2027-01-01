@@ -10,219 +10,526 @@
   <title>🍽️ Yemek Rehberi</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #334155;
+      --bg: #0b0f19;
+      --surface: #131926;
+      --surface-2: #1c2436;
+      --surface-3: #252f45;
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #f97316;
       --accent-hover: #ea580c;
+      --blue: #0ea5e9;
+      --blue-hover: #0284c7;
+      --crimson: #e11d48;
+      --crimson-hover: #be123c;
       --green: #10b981;
       --amber: #f59e0b;
-      --red: #ef4444;
-      --border: rgba(255,255,255,0.08);
+      --border: rgba(255, 255, 255, 0.08);
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
     }
+
+    body.light {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --surface-3: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: rgba(15, 23, 42, 0.1);
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 90px;
+      padding-bottom: 96px;
+      transition: background 0.2s, color 0.2s;
     }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
     header {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(15, 23, 42, 0.94);
-      backdrop-filter: blur(12px);
+      background: rgba(11, 15, 25, 0.92);
+      backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: 14px 0;
     }
-    .top-row {
+
+    body.light header {
+      background: rgba(241, 245, 249, 0.92);
+    }
+
+    .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
+      gap: 12px;
+      margin-bottom: 12px;
     }
-    h1 { margin: 0; font-size: 1.2rem; display: flex; align-items: center; gap: 6px; }
-    .sync-badge {
-      font-size: 0.72rem;
-      padding: 3px 8px;
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .total-badge {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(245, 158, 11, 0.25);
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sync-dot {
+      font-size: 0.7rem;
+      padding: 1px 7px;
       border-radius: 999px;
-      background: var(--surface);
+      background: var(--surface-2);
       color: var(--muted);
     }
-    .sync-badge.ok { color: var(--green); background: rgba(16,185,129,0.15); }
-    .sync-badge.saving { color: var(--amber); background: rgba(245,158,11,0.15); }
-    .sync-badge.err { color: var(--red); background: rgba(239,68,68,0.15); }
-    .icon-btn {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 7px 11px;
-      border-radius: 10px;
+    .sync-dot.ok { color: #34d399; background: rgba(16, 185, 129, 0.15); }
+    .sync-dot.saving { color: #fbbf24; background: rgba(245, 158, 11, 0.15); }
+    .sync-dot.err { color: #f87171; background: rgba(239, 68, 68, 0.15); }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-random {
+      background: linear-gradient(135deg, #f59e0b, #f97316);
+      color: #0b0f19;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-weight: 800;
       font-size: 0.85rem;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
     }
-    .search-row { display: flex; gap: 8px; margin-bottom: 10px; }
-    input, select, textarea {
-      width: 100%;
-      background: var(--surface);
+
+    .icon-btn {
+      background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 10px 12px;
-      border-radius: 10px;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .search-wrap {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .search-wrap span {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 0.95rem;
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 14px 11px 40px;
+      border-radius: 13px;
       font-size: 0.92rem;
       outline: none;
     }
-    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+
+    .search-input:focus { border-color: var(--accent); }
+
     .pills {
       display: flex;
-      gap: 6px;
+      gap: 8px;
       overflow-x: auto;
-      padding-bottom: 4px;
+      padding-bottom: 6px;
       scrollbar-width: none;
     }
     .pills::-webkit-scrollbar { display: none; }
+
     .pill {
       white-space: nowrap;
-      padding: 6px 12px;
+      padding: 7px 13px;
       border-radius: 999px;
-      background: var(--surface);
+      background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--muted);
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-    .pill.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
+      font-size: 0.82rem;
       font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
     }
-    .sub-filters {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 8px;
+
+    .pill span { opacity: 0.75; font-weight: 500; }
+
+    .pill.active {
+      background: var(--amber);
+      color: #0b0f19;
+      border-color: var(--amber);
+      font-weight: 700;
     }
-    .stats {
-      padding: 10px 16px 2px;
-      font-size: 0.8rem;
-      color: var(--muted);
+    .pill.active span { opacity: 0.85; font-weight: 700; }
+
+    .filter-bar {
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      flex-wrap: wrap;
     }
-    .list { padding: 10px 16px; display: flex; flex-direction: column; gap: 12px; }
+
+    .district-select {
+      flex: 1;
+      min-width: 200px;
+      max-width: 420px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 11px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .seg-control {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--surface-3);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    }
+
+    .sub-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0 10px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .sort-select {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+    .sort-select option { background: var(--surface); color: var(--text); }
+
+    /* Çok Sütunlu Kart Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 400px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
+      border-radius: 18px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s, border-color 0.15s;
     }
-    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .place-name { font-weight: 700; font-size: 1.02rem; }
-    .place-loc { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
-    .badges { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-    .rating {
-      background: rgba(245, 158, 11, 0.15);
+
+    .card:hover {
+      border-color: rgba(249, 115, 22, 0.35);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .loc-tag {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #f59e0b;
+      letter-spacing: 0.3px;
+      margin-bottom: 4px;
+    }
+
+    .place-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin: 0;
+      line-height: 1.25;
+    }
+
+    .card-badges {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .status-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 8px;
+      letter-spacing: 0.3px;
+    }
+
+    .st-GIDILDI {
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .st-DENENECEK {
+      background: rgba(249, 115, 22, 0.14);
+      color: #fb923c;
+      border: 1px solid rgba(249, 115, 22, 0.3);
+    }
+
+    .st-UNKNOWN {
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .rating-pill {
+      background: rgba(245, 158, 11, 0.14);
       color: #fbbf24;
-      padding: 3px 8px;
-      border-radius: 8px;
+      border: 1px solid rgba(245, 158, 11, 0.25);
       font-size: 0.78rem;
-      font-weight: 600;
-    }
-    .status-btn {
-      border: none;
-      padding: 4px 9px;
+      font-weight: 700;
+      padding: 3px 9px;
       border-radius: 8px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      cursor: pointer;
     }
-    .st-GIDILDI { background: rgba(16, 185, 129, 0.18); color: #34d399; }
-    .st-DENENECEK { background: rgba(249, 115, 22, 0.18); color: #fb923c; }
-    .st-UNKNOWN { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
-    .note {
-      background: rgba(15, 23, 42, 0.55);
-      padding: 8px 10px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      color: #e2e8f0;
-      border-left: 3px solid var(--accent);
+
+    .note-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      color: var(--text);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.4;
     }
-    .actions {
+
+    .cta-row {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      margin-top: 2px;
     }
-    .btn-link {
+
+    .btn-map {
+      flex: 1;
+      min-width: 120px;
+      background: var(--blue);
+      color: #fff;
       text-decoration: none;
-      font-size: 0.8rem;
-      padding: 6px 10px;
-      border-radius: 8px;
-      background: var(--surface-2);
-      color: var(--text);
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 10px 14px;
+      border-radius: 11px;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s;
     }
-    .btn-edit {
-      margin-left: auto;
+    .btn-map:hover { background: var(--blue-hover); }
+
+    .btn-video {
+      flex: 1;
+      min-width: 120px;
+      background: var(--crimson);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 10px 14px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+    .btn-video:hover { background: var(--crimson-hover); }
+
+    .card-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-action {
       background: transparent;
-      border: 1px solid var(--border);
+      border: none;
       color: var(--muted);
-      padding: 5px 9px;
-      border-radius: 8px;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
+      font-weight: 600;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 2px;
     }
+    .footer-action:hover { color: var(--text); }
+
     .fab {
       position: fixed;
-      right: 18px;
-      bottom: 20px;
-      background: var(--accent);
+      right: 20px;
+      bottom: 22px;
+      background: linear-gradient(135deg, #f97316, #ea580c);
       color: #fff;
       border: none;
       border-radius: 999px;
-      padding: 14px 20px;
+      padding: 14px 22px;
       font-size: 0.95rem;
-      font-weight: 700;
-      box-shadow: 0 8px 24px rgba(249, 115, 22, 0.4);
+      font-weight: 800;
+      box-shadow: 0 8px 25px rgba(249, 115, 22, 0.45);
       cursor: pointer;
       z-index: 40;
     }
+
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.75);
+      background: rgba(0, 0, 0, 0.75);
       display: none;
       align-items: flex-end;
       justify-content: center;
       z-index: 50;
     }
     .modal-backdrop.open { display: flex; }
+    @media (min-width: 600px) {
+      .modal-backdrop.open { align-items: center; }
+      .modal { border-radius: 20px !important; }
+    }
     .modal {
       background: var(--surface);
       width: 100%;
       max-width: 520px;
       border-radius: 20px 20px 0 0;
-      padding: 20px;
+      padding: 22px;
       max-height: 90vh;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 12px;
+      border: 1px solid var(--border);
     }
-    .modal h2 { margin: 0 0 4px; font-size: 1.1rem; }
+    .modal h2 { margin: 0 0 4px; font-size: 1.15rem; }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     label { font-size: 0.78rem; color: var(--muted); display: block; margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
     .modal-actions { display: flex; gap: 10px; margin-top: 6px; }
     .btn-primary {
       flex: 1;
@@ -237,56 +544,82 @@
     .btn-secondary {
       background: var(--surface-2);
       color: var(--text);
-      border: none;
-      padding: 12px 16px;
+      border: 1px solid var(--border);
+      padding: 11px 16px;
       border-radius: 10px;
+      font-weight: 600;
       cursor: pointer;
     }
     .btn-danger {
-      background: rgba(239,68,68,0.18);
+      background: rgba(239, 68, 68, 0.16);
       color: #fca5a5;
-      border: none;
-      padding: 12px;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 11px 14px;
       border-radius: 10px;
+      font-weight: 600;
       cursor: pointer;
     }
-    .help-text { font-size: 0.78rem; color: var(--muted); line-height: 1.4; }
+    .help-text { font-size: 0.8rem; color: var(--muted); line-height: 1.45; margin: 0; }
   </style>
 </head>
 <body>
 
 <header>
-  <div class="top-row">
-    <h1>🍽️ Yemek Rehberi</h1>
-    <div style="display:flex;align-items:center;gap:6px;">
-      <span id="syncStatus" class="sync-badge">Yerel</span>
-      <button class="icon-btn" onclick="pickRandom()" title="Rastgele Öner">🎲</button>
-      <button class="icon-btn" onclick="openSettings()" title="GitHub Sync & Yedek">⚙️</button>
+  <div class="container">
+    <div class="top-bar">
+      <div class="brand">
+        <div class="logo-box">🍽️</div>
+        <div>
+          <h1 class="brand-title">Yemek Rehberi <span class="total-badge" id="totalBadge">0</span></h1>
+          <div class="brand-sub">
+            <span id="globalStats">0 denenecek • 0 gidildi</span>
+            <span id="syncStatus" class="sync-dot">Yerel</span>
+          </div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="btn-random" onclick="pickRandom()">🎲 Ne Yesem?</button>
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Tema Değiştir">☀️</button>
+        <button class="icon-btn" onclick="openSettings()" title="GitHub Sync & Yedek">⚙️</button>
+      </div>
     </div>
-  </div>
-  <div class="search-row">
-    <input type="search" id="searchInput" placeholder="Mekan, yemek, not ara (örn: burger, lahmacun)..." oninput="render()" />
-  </div>
-  <div class="pills" id="cityPills"></div>
-  <div class="sub-filters">
-    <select id="districtFilter" onchange="render()">
-      <option value="ALL">Tüm Semtler / İlçeler</option>
-    </select>
-    <select id="statusFilter" onchange="render()">
-      <option value="ALL">Tüm Durumlar</option>
-      <option value="DENENECEK">🟠 Denenecek</option>
-      <option value="GIDILDI">🟢 Gidildi</option>
-      <option value="?">⚪ Belirsiz (?)</option>
-    </select>
+
+    <div class="search-wrap">
+      <span>🔍</span>
+      <input type="search" class="search-input" id="searchInput" placeholder="Mekan, semt, şehir veya yemek ara (örn: burger, lahmacun)..." oninput="render()" />
+    </div>
+
+    <div class="pills" id="cityPills"></div>
+
+    <div class="filter-bar">
+      <select class="district-select" id="districtFilter" onchange="render()">
+        <option value="ALL">Tüm Semtler / İlçeler</option>
+      </select>
+
+      <div class="seg-control">
+        <button class="seg-btn active" data-status="ALL" onclick="setStatusFilter('ALL', this)">Tümü</button>
+        <button class="seg-btn" data-status="DENENECEK" onclick="setStatusFilter('DENENECEK', this)">Denenecek</button>
+        <button class="seg-btn" data-status="GIDILDI" onclick="setStatusFilter('GIDILDI', this)">Gidildi</button>
+      </div>
+    </div>
   </div>
 </header>
 
-<div class="stats">
-  <span id="countLabel">Yükleniyor...</span>
-  <span id="repoLabel"></span>
-</div>
+<main class="container">
+  <div class="sub-bar">
+    <span id="countLabel">Yükleniyor...</span>
+    <div>
+      Sıralama:
+      <select class="sort-select" id="sortSelect" onchange="render()">
+        <option value="DEFAULT">Liste Sırası</option>
+        <option value="RATING">Puana Göre (Yüksek)</option>
+        <option value="NAME">İsme Göre (A-Z)</option>
+      </select>
+    </div>
+  </div>
 
-<div class="list" id="placeList"></div>
+  <div class="grid" id="placeList"></div>
+</main>
 
 <button class="fab" onclick="openPlaceModal()">+ Mekan Ekle</button>
 
@@ -348,7 +681,7 @@
   <div class="modal">
     <h2>⚙️ GitHub Senkronizasyon & Yedek</h2>
     <p class="help-text">
-      GitHub Token girdiğinizde yaptığınız her değişiklik doğrudan deponuzdaki <b>data.json</b> dosyasına kaydedilir ve tüm cihazlarda güncellenir.
+      GitHub Personal Access Token girdiğinizde yaptığınız her ekleme, düzenleme ve "Gidildi" değişikliği doğrudan deponuzdaki <b>data.json</b> dosyasına kaydedilir.
     </p>
     <div class="form-grid">
       <div>
@@ -368,414 +701,3 @@
       <div>
         <label>Dosya Yolu</label>
         <input type="text" id="ghPath" placeholder="data.json" />
-      </div>
-    </div>
-    <div>
-      <label>GitHub Personal Access Token (Fine-grained: Contents Read & Write)</label>
-      <input type="password" id="ghToken" placeholder="github_pat_..." />
-    </div>
-    <div class="modal-actions">
-      <button class="btn-secondary" onclick="exportJson()">JSON İndir</button>
-      <button class="btn-secondary" onclick="document.getElementById('importFile').click()">JSON Yükle</button>
-      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJson(event)" />
-    </div>
-    <div class="modal-actions">
-      <button class="btn-secondary" onclick="closeModals()">Kapat</button>
-      <button class="btn-primary" onclick="saveSettings()">Ayarları Kaydet & Eşitle</button>
-    </div>
-  </div>
-</div>
-
-<script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  }
-
-  let places = [];
-  let selectedCity = 'ALL';
-  let fileSha = null;
-
-  const DEFAULT_CFG = {
-    owner: 'ercintorun',
-    repo: 'yemek-rehberi',
-    branch: 'main',
-    path: 'data.json',
-    token: ''
-  };
-
-  function getCfg() {
-    try {
-      return { ...DEFAULT_CFG, ...JSON.parse(localStorage.getItem('yr_gh_cfg') || '{}') };
-    } catch {
-      return { ...DEFAULT_CFG };
-    }
-  }
-
-  function setStatus(text, type = '') {
-    const el = document.getElementById('syncStatus');
-    el.textContent = text;
-    el.className = 'sync-badge ' + type;
-  }
-
-  function utf8ToBase64(str) {
-    const bytes = new TextEncoder().encode(str);
-    let bin = '';
-    bytes.forEach((b) => (bin += String.fromCharCode(b)));
-    return btoa(bin);
-  }
-
-  function base64ToUtf8(b64) {
-    const bin = atob(b64.replace(/\s/g, ''));
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return new TextDecoder().decode(bytes);
-  }
-
-  async function loadData() {
-    const cfg = getCfg();
-    const cached = localStorage.getItem('yr_places_cache');
-    if (cached) {
-      try { places = JSON.parse(cached); initFilters(); render(); } catch {}
-    }
-
-    if (cfg.token) {
-      setStatus('GitHub çekiliyor...', 'saving');
-      try {
-        const url = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.path}?ref=${cfg.branch}&t=${Date.now()}`;
-        const res = await fetch(url, {
-          headers: {
-            Authorization: `Bearer ${cfg.token}`,
-            Accept: 'application/vnd.github+json'
-          }
-        });
-        if (!res.ok) throw new Error('API ' + res.status);
-        const data = await res.json();
-        fileSha = data.sha;
-        places = JSON.parse(base64ToUtf8(data.content));
-        localStorage.setItem('yr_places_cache', JSON.stringify(places));
-        setStatus('GitHub Bağlı', 'ok');
-        initFilters();
-        render();
-        return;
-      } catch (e) {
-        setStatus('GitHub Okuma Hatası', 'err');
-      }
-    }
-
-    try {
-      const res = await fetch('./data.json?t=' + Date.now());
-      if (res.ok) {
-        places = await res.json();
-        localStorage.setItem('yr_places_cache', JSON.stringify(places));
-        setStatus(cfg.token ? 'Önbellek' : 'Salt Okunur (data.json)', '');
-        initFilters();
-        render();
-      }
-    } catch {
-      if (!places.length) setStatus('Veri Bulunamadı', 'err');
-    }
-  }
-
-  async function persistData(commitMsg = 'Update data.json') {
-    localStorage.setItem('yr_places_cache', JSON.stringify(places));
-    const cfg = getCfg();
-    if (!cfg.token) {
-      setStatus('Sadece Bu Cihazda', 'saving');
-      return;
-    }
-    setStatus('GitHub’a yazılıyor...', 'saving');
-    try {
-      const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.path}`;
-      if (!fileSha) {
-        const check = await fetch(`${apiUrl}?ref=${cfg.branch}`, {
-          headers: { Authorization: `Bearer ${cfg.token}` }
-        });
-        if (check.ok) {
-          const j = await check.json();
-          fileSha = j.sha;
-        }
-      }
-      const body = {
-        message: commitMsg,
-        content: utf8ToBase64(JSON.stringify(places, null, 2)),
-        branch: cfg.branch
-      };
-      if (fileSha) body.sha = fileSha;
-
-      const res = await fetch(apiUrl, {
-        method: 'PUT',
-        headers: {
-          Authorization: `Bearer ${cfg.token}`,
-          Accept: 'application/vnd.github+json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(body)
-      });
-      if (!res.ok) throw new Error('PUT ' + res.status);
-      const out = await res.json();
-      fileSha = out.content.sha;
-      setStatus('GitHub Güncellendi ✓', 'ok');
-    } catch (e) {
-      console.error(e);
-      setStatus('GitHub Yazma Hatası!', 'err');
-      alert('GitHub kaydı başarısız oldu. Token yetkisini (Contents: Read and write) kontrol edin.');
-    }
-  }
-
-  function initFilters() {
-    const cities = ['ALL', ...new Set(places.map((p) => p.city).filter(Boolean))];
-    const pills = document.getElementById('cityPills');
-    pills.innerHTML = cities
-      .map(
-        (c) =>
-          `<button class="pill ${c === selectedCity ? 'active' : ''}" onclick="selectCity('${c}')">${
-            c === 'ALL' ? 'Tümü' : c
-          }</button>`
-      )
-      .join('');
-    updateDistricts();
-  }
-
-  function selectCity(city) {
-    selectedCity = city;
-    initFilters();
-    render();
-  }
-
-  function updateDistricts() {
-    const sel = document.getElementById('districtFilter');
-    const prev = sel.value;
-    const subset = selectedCity === 'ALL' ? places : places.filter((p) => p.city === selectedCity);
-    const districts = [...new Set(subset.map((p) => p.district).filter(Boolean))].sort((a, b) =>
-      a.localeCompare(b, 'tr')
-    );
-    sel.innerHTML =
-      `<option value="ALL">Tüm Semtler (${districts.length})</option>` +
-      districts.map((d) => `<option value="${d}">${d}</option>`).join('');
-    if (districts.includes(prev)) sel.value = prev;
-  }
-
-  function getFiltered() {
-    const q = document.getElementById('searchInput').value.trim().toLocaleLowerCase('tr');
-    const dist = document.getElementById('districtFilter').value;
-    const st = document.getElementById('statusFilter').value;
-
-    return places.filter((p) => {
-      if (selectedCity !== 'ALL' && p.city !== selectedCity) return false;
-      if (dist !== 'ALL' && p.district !== dist) return false;
-      if (st !== 'ALL' && (p.status || '?') !== st) return false;
-      if (q) {
-        const hay = `${p.name} ${p.city} ${p.district} ${p.note}`.toLocaleLowerCase('tr');
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-  }
-
-  function render() {
-    const list = getFiltered();
-    const gCount = list.filter((p) => p.status === 'GIDILDI').length;
-    const dCount = list.filter((p) => p.status === 'DENENECEK').length;
-    document.getElementById('countLabel').textContent = `${list.length} mekan (${dCount} denenecek, ${gCount} gidildi)`;
-
-    const container = document.getElementById('placeList');
-    if (!list.length) {
-      container.innerHTML = `<div style="text-align:center;color:var(--muted);padding:40px 10px;">Eşleşen mekan bulunamadı.</div>`;
-      return;
-    }
-
-    container.innerHTML = list
-      .map((p) => {
-        const st = p.status || '?';
-        const stLabel = st === 'GIDILDI' ? '✓ Gidildi' : st === 'DENENECEK' ? 'Denenecek' : '? Belirsiz';
-        const stClass = st === 'GIDILDI' ? 'st-GIDILDI' : st === 'DENENECEK' ? 'st-DENENECEK' : 'st-UNKNOWN';
-
-        const videosHtml = (p.videos || [])
-          .map((v, idx) => {
-            const isIg = v.includes('instagram.com');
-            return `<a class="btn-link" href="${v}" target="_blank" rel="noopener">${isIg ? '📸 Reels' : '🎬 Shorts'}${
-              p.videos.length > 1 ? ' ' + (idx + 1) : ''
-            }</a>`;
-          })
-          .join('');
-
-        return `
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <div class="place-name">${escapeHtml(p.name)}</div>
-              <div class="place-loc">📍 ${escapeHtml(p.city)}${p.district ? ' • ' + escapeHtml(p.district) : ''}</div>
-            </div>
-            <div class="badges">
-              ${p.rating ? `<span class="rating">⭐ ${escapeHtml(p.rating)}</span>` : ''}
-              <button class="status-btn ${stClass}" onclick="toggleStatus('${p.id}')">${stLabel}</button>
-            </div>
-          </div>
-          ${p.note ? `<div class="note">📝 ${escapeHtml(p.note)}</div>` : ''}
-          <div class="actions">
-            ${p.mapUrl ? `<a class="btn-link" href="${p.mapUrl}" target="_blank" rel="noopener">🗺️ Harita</a>` : ''}
-            ${videosHtml}
-            <button class="btn-edit" onclick="openPlaceModal('${p.id}')">Düzenle</button>
-          </div>
-        </div>`;
-      })
-      .join('');
-  }
-
-  function escapeHtml(str) {
-    return String(str || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  async function toggleStatus(id) {
-    const item = places.find((p) => p.id === id);
-    if (!item) return;
-    item.status = item.status === 'GIDILDI' ? 'DENENECEK' : 'GIDILDI';
-    render();
-    await persistData(`Durum güncellendi: ${item.name}`);
-  }
-
-  function pickRandom() {
-    const list = getFiltered();
-    if (!list.length) return alert('Bu filtrede mekan yok.');
-    const pick = list[Math.floor(Math.random() * list.length)];
-    alert(`🎲 Öneri:\n\n${pick.name} (${pick.city} - ${pick.district})\n${pick.note ? 'Not: ' + pick.note : ''}`);
-  }
-
-  function openPlaceModal(id = '') {
-    const modal = document.getElementById('placeModal');
-    const delBtn = document.getElementById('deleteBtn');
-    if (id) {
-      const p = places.find((x) => x.id === id);
-      document.getElementById('modalTitle').textContent = 'Mekanı Düzenle';
-      document.getElementById('editId').value = p.id;
-      document.getElementById('fName').value = p.name || '';
-      document.getElementById('fCity').value = p.city || '';
-      document.getElementById('fDistrict').value = p.district || '';
-      document.getElementById('fRating').value = p.rating || '';
-      document.getElementById('fStatus').value = p.status || 'DENENECEK';
-      document.getElementById('fNote').value = p.note || '';
-      document.getElementById('fMapUrl').value = p.mapUrl || '';
-      document.getElementById('fVideos').value = (p.videos || []).join('\n');
-      delBtn.style.display = 'block';
-    } else {
-      document.getElementById('modalTitle').textContent = 'Yeni Mekan Ekle';
-      document.getElementById('editId').value = '';
-      document.getElementById('fName').value = '';
-      document.getElementById('fCity').value = selectedCity !== 'ALL' ? selectedCity : 'İSTANBUL';
-      document.getElementById('fDistrict').value = '';
-      document.getElementById('fRating').value = '';
-      document.getElementById('fStatus').value = 'DENENECEK';
-      document.getElementById('fNote').value = '';
-      document.getElementById('fMapUrl').value = '';
-      document.getElementById('fVideos').value = '';
-      delBtn.style.display = 'none';
-    }
-    modal.classList.add('open');
-  }
-
-  async function savePlace() {
-    const name = document.getElementById('fName').value.trim();
-    const city = document.getElementById('fCity').value.trim().toLocaleUpperCase('tr');
-    if (!name || !city) return alert('Mekan adı ve şehir zorunludur.');
-
-    const payload = {
-      name,
-      city,
-      district: document.getElementById('fDistrict').value.trim(),
-      rating: document.getElementById('fRating').value.trim(),
-      status: document.getElementById('fStatus').value,
-      note: document.getElementById('fNote').value.trim(),
-      mapUrl: document.getElementById('fMapUrl').value.trim(),
-      videos: document
-        .getElementById('fVideos')
-        .value.split('\n')
-        .map((s) => s.trim())
-        .filter(Boolean)
-    };
-
-    const editId = document.getElementById('editId').value;
-    if (editId) {
-      const idx = places.findIndex((p) => p.id === editId);
-      if (idx > -1) places[idx] = { ...places[idx], ...payload };
-    } else {
-      places.unshift({ id: 'custom-' + Date.now(), ...payload });
-    }
-
-    closeModals();
-    initFilters();
-    render();
-    await persistData(editId ? `Düzenlendi: ${name}` : `Eklendi: ${name}`);
-  }
-
-  async function deletePlace() {
-    const editId = document.getElementById('editId').value;
-    if (!editId || !confirm('Bu mekanı silmek istediğinize emin misiniz?')) return;
-    const target = places.find((p) => p.id === editId);
-    places = places.filter((p) => p.id !== editId);
-    closeModals();
-    initFilters();
-    render();
-    await persistData(`Silindi: ${target ? target.name : editId}`);
-  }
-
-  function openSettings() {
-    const cfg = getCfg();
-    document.getElementById('ghOwner').value = cfg.owner;
-    document.getElementById('ghRepo').value = cfg.repo;
-    document.getElementById('ghBranch').value = cfg.branch;
-    document.getElementById('ghPath').value = cfg.path;
-    document.getElementById('ghToken').value = cfg.token;
-    document.getElementById('settingsModal').classList.add('open');
-  }
-
-  async function saveSettings() {
-    const cfg = {
-      owner: document.getElementById('ghOwner').value.trim() || 'ercintorun',
-      repo: document.getElementById('ghRepo').value.trim() || 'yemek-rehberi',
-      branch: document.getElementById('ghBranch').value.trim() || 'main',
-      path: document.getElementById('ghPath').value.trim() || 'data.json',
-      token: document.getElementById('ghToken').value.trim()
-    };
-    localStorage.setItem('yr_gh_cfg', JSON.stringify(cfg));
-    fileSha = null;
-    closeModals();
-    await loadData();
-  }
-
-  function exportJson() {
-    const blob = new Blob([JSON.stringify(places, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `yemek-rehberi-yedek-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-  }
-
-  async function importJson(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    const text = await file.text();
-    try {
-      const parsed = JSON.parse(text);
-      if (!Array.isArray(parsed)) throw new Error();
-      places = parsed;
-      closeModals();
-      initFilters();
-      render();
-      await persistData('JSON yedeği içe aktarıldı');
-    } catch {
-      alert('Geçersiz JSON dosyası.');
-    }
-  }
-
-  function closeModals() {
-    document.querySelectorAll('.modal-backdrop').forEach((m) => m.classList.remove('open'));
-  }
-
-  loadData();
-</script>
-</body>
-</html>
