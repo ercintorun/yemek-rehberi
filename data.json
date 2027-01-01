@@ -1,5 +1,18 @@
 [
   {
+    "id": "custom-1798817764822",
+    "name": "Crumpet London",
+    "city": "İSTANBUL",
+    "district": "Kadıköy",
+    "rating": "4.9",
+    "status": "DENENECEK",
+    "note": "İngiliz kahvaltısı, fiyat-performans denenmeli",
+    "mapUrl": "https://maps.app.goo.gl/BJ3BpZRuPo2Mohv2A",
+    "videos": [
+      "https://youtube.com/shorts/8Q3A5RUsXWE?is=l9mSoGbaeP1c7PvH"
+    ]
+  },
+  {
     "id": "custom-1798807469953",
     "name": "Fauna",
     "city": "İSTANBUL",
