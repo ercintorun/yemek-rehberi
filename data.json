@@ -763,10 +763,10 @@
     "city": "MERSİN",
     "district": "Tarsus",
     "name": "Akın Humus",
-    "rating": "",
-    "status": "DENENECEK",
+    "rating": "4.7",
+    "status": "GIDILDI",
     "note": "",
-    "mapUrl": "https://www.google.com/maps/search/?api=1&query=Akin+Humus+Tarsus+Mersin",
+    "mapUrl": "https://maps.app.goo.gl/6fNCeTSALXsH8h4y7",
     "videos": []
   },
   {
