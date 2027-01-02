@@ -726,10 +726,10 @@
     "city": "ADANA",
     "district": "Genel",
     "name": "Kaya Kebap",
-    "rating": "",
-    "status": "DENENECEK",
+    "rating": "4.9",
+    "status": "GIDILDI",
     "note": "",
-    "mapUrl": "https://www.google.com/maps/search/?api=1&query=Kaya+Kebap+Adana",
+    "mapUrl": "https://maps.app.goo.gl/rnJ7wV5WNBUmK99S6",
     "videos": []
   },
   {
