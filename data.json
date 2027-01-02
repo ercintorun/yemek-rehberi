@@ -794,9 +794,9 @@
   {
     "id": "mrs-5",
     "city": "MERSİN",
-    "district": "Tarsus",
+    "district": "Merkez",
     "name": "Borsa Tantuni",
-    "rating": "",
+    "rating": "4.4",
     "status": "DENENECEK",
     "note": "",
     "mapUrl": "https://www.google.com/maps/search/?api=1&query=Borsa+Tantuni+Tarsus+Mersin",
