@@ -665,12 +665,12 @@
   {
     "id": "blk-3",
     "city": "BALIKESİR",
-    "district": "Genel",
+    "district": "Susurluk",
     "name": "Tostçu Ramis",
-    "rating": "",
+    "rating": "4.3",
     "status": "DENENECEK",
     "note": "",
-    "mapUrl": "https://www.google.com/maps/search/?api=1&query=Tostcu+Ramis+Balikesir",
+    "mapUrl": "https://maps.app.goo.gl/NNwNjJG54CDUDpgG6",
     "videos": []
   },
   {
