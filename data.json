@@ -1,5 +1,16 @@
 [
   {
+    "id": "custom-1798877012123",
+    "name": "Can oba",
+    "city": "İSTANBUL",
+    "district": "Levent",
+    "rating": "4.7",
+    "status": "DENENECEK",
+    "note": "Fine dining, 2000tl/kisi",
+    "mapUrl": "https://maps.app.goo.gl/KbnQ937Nek2aN3kM8",
+    "videos": []
+  },
+  {
     "id": "custom-1798817764822",
     "name": "Crumpet London",
     "city": "İSTANBUL",
