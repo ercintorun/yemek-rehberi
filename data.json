@@ -632,10 +632,10 @@
     "city": "BURSA",
     "district": "Genel",
     "name": "Uzan Et",
-    "rating": "",
+    "rating": "4.6",
     "status": "DENENECEK",
-    "note": "Sadece lokum ye",
-    "mapUrl": "https://www.google.com/maps/search/?api=1&query=Uzan+Et+Bursa",
+    "note": "Sadece lokum ye!",
+    "mapUrl": "https://maps.app.goo.gl/cT7aDYLnPPc7X5Ys9",
     "videos": [
       "https://youtube.com/shorts/t7gMOWcMlMY?si=LPKGUXoUAXPQsvOY"
     ]
