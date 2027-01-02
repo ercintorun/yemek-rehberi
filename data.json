@@ -805,12 +805,12 @@
   {
     "id": "mrs-6",
     "city": "MERSİN",
-    "district": "Tarsus",
+    "district": "Merkez",
     "name": "Dondurmacı Halil",
-    "rating": "",
+    "rating": "4.3",
     "status": "DENENECEK",
-    "note": "Tahinli ekmek",
-    "mapUrl": "https://www.google.com/maps/search/?api=1&query=Dondurmaci+Halil+Tarsus+Mersin",
+    "note": "Tahinli ekmek, cezerye",
+    "mapUrl": "https://maps.app.goo.gl/J3t81cQJRK7BsCmT8",
     "videos": []
   },
   {
