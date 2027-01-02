@@ -783,12 +783,12 @@
   {
     "id": "mrs-4",
     "city": "MERSİN",
-    "district": "Tarsus",
+    "district": "Merkez",
     "name": "Kerebiççi Oğuz",
-    "rating": "",
-    "status": "DENENECEK",
+    "rating": "4.3",
+    "status": "GIDILDI",
     "note": "",
-    "mapUrl": "https://www.google.com/maps/search/?api=1&query=Kerebicci+Oguz+Tarsus+Mersin",
+    "mapUrl": "https://maps.app.goo.gl/g4iLH8WT2EhfHfBd9",
     "videos": []
   },
   {
