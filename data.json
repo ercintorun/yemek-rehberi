@@ -1,5 +1,18 @@
 [
   {
+    "id": "custom-1798893384028",
+    "name": "Muma Burger",
+    "city": "İSTANBUL",
+    "district": "Sarıyer",
+    "rating": "4.7",
+    "status": "DENENECEK",
+    "note": "",
+    "mapUrl": "https://maps.app.goo.gl/RQQ4HbEvumkS4eWF8",
+    "videos": [
+      "https://youtube.com/shorts/U50cAdSbFLI?is=Np7fvVsNoSVAX9jp"
+    ]
+  },
+  {
     "id": "custom-1798877012123",
     "name": "CanOba",
     "city": "İSTANBUL",
